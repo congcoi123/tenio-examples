@@ -28,6 +28,7 @@
   <a href="#build-and-run">Build &amp; run</a> ·
   <a href="https://github.com/congcoi123/tenio">TenIO</a> ·
   <a href="https://github.com/congcoi123/tenio-core#readme">Core guide</a> ·
+  <a href="#java-client-sdk">Java Client SDK</a> ·
   <a href="https://github.com/congcoi123/tenio-examples#readme">Examples</a>
 </p>
 
@@ -286,7 +287,7 @@ its logs in the test temporary directory and is stopped even if assertions fail.
 
 ## Example 14: Standalone Java Client SDK
 
-This server pairs with the accompanying `tenio-client-sdk` project. The server uses Java 21/Core 1.1.0; the standalone SDK and its console/Swing tools run on Java 7+. The server has no dependency on the SDK.
+This server pairs with the [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) and its console/Swing tools. The server uses Java 21/Core 1.1.0; the standalone SDK and its console/Swing tools run on Java 7+. The server has no dependency on the SDK.
 
 Build the examples, then run from this repository directory:
 
@@ -297,7 +298,14 @@ java -Dlog4j.configurationFile=log4j2.sdk-showcase.xml -cp target/tenio-examples
 
 The dedicated INFO configuration avoids logging authentication payloads. Defaults are TCP 8032, UDP 20004, WebSocket 8033 (`/websocket`) and HTTP 9999 (`/ping`), bound to localhost. The selected server profiles enable metrics, local monitoring, history and performance archives. The monitor window is skipped on headless hosts.
 
-In the SDK project, run `mvn clean install`, then start its finite walkthrough in another terminal:
+For the bundled console/Swing walkthrough, clone the [SDK repository](https://github.com/congcoi123/tenio-java-client-sdk). Build its two independent Maven projects with JDK 17, then start the walkthrough in another terminal:
+
+```sh
+mvn -f sdk/pom.xml -Dgpg.skip=true clean install
+mvn -f tools/pom.xml -Dgpg.skip=true clean install
+```
+
+These source-build commands are only needed to build the tools locally; client applications can use the Maven Central dependency above directly.
 
 ```sh
 java -jar tools/target/tenio-client-tools-1.0.0-jar-with-dependencies.jar --showcase tcp://localhost:8032 http://localhost:9999/ping zero
@@ -338,6 +346,24 @@ The SDK keeps its own 1.0.0 artifact version and requires no server library at r
 TCP sends are synchronous and serialized. Listener callbacks run on the reader and must remain short; the simple echo examples schedule delayed sends instead of sleeping in callbacks. Closing a transport stops its reader; close owned timers and UDP together when TCP disconnects. UDP decodes only the received byte range and filters unrelated senders in peer-specific mode.
 
 The sample compression/encryption classes are **pass-through teaching placeholders**. They neither compress nor protect data and must match the server's configured codecs. UDP registration by player name demonstrates the flow; a deployed application needs authenticated registration. Configure TCP main-connection expiry only alongside a suitable application heartbeat. UDP activity cannot keep TCP alive.
+
+## Java Client SDK
+
+Use the official [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) to connect Java applications to TenIO servers. SDK **1.0.0** supports Java **7+**, manually registered event listeners, TCP/TLS, WebSocket, UDP and Zero/MessagePack payloads. It integrates with console applications, Swing, LibGDX and other Java frameworks. Server-side Core **1.1.0** still requires Java **21+**.
+
+Add the SDK dependency to your **client application's** `pom.xml`:
+
+```xml
+<dependency>
+    <groupId>io.github.congcoi123</groupId>
+    <artifactId>tenio-client</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
+Maven downloads it from [Maven Central](https://central.sonatype.com/artifact/io.github.congcoi123/tenio-client/1.0.0); no custom repository or local SDK build is required. The client does not need Core or Engine as runtime dependencies.
+
+See [Example 14](#example-14-standalone-java-client-sdk) for the matching showcase server and SDK tools walkthrough, or [TenIO Draw](https://github.com/tengames/tenio-draw) for a complete collaborative drawing application.
 
 ## Requirements
 Java 21+
