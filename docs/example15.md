@@ -4,11 +4,13 @@ One Java 21 application serves a Spring MVC API on port 8080 and TenIO TCP on po
 
 ## Build and run
 
-Install the Core and starter snapshots from the TenIO Core checkout that contains the integration.
+Install Core and the integration snapshots used by the shared Examples build from the TenIO Core checkout that contains the integration.
 
 ```sh
 mvn -Dgpg.skip=true install
 mvn -f integrations/spring-boot/pom.xml install
+mvn -f integrations/micronaut/pom.xml install
+mvn -f integrations/vertx/pom.xml install
 ```
 
 From the TenIO Examples repository root, build the examples. Stop any other examples using port 8032 first.

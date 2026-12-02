@@ -36,12 +36,14 @@ TenIO Examples `1.2.0-SNAPSHOT` uses Java 21, `tenio-core:1.2.0-SNAPSHOT`, and `
 
 ## Build and run
 
-Install the Core and Spring Boot starter snapshots locally before building the examples.
+Install the Core, Spring Boot starter, Micronaut and Vert.x integration snapshots locally before building the examples.
 
 ```sh
 # In tenio-core
 mvn -Dgpg.skip=true install
 mvn -f integrations/spring-boot/pom.xml install
+mvn -f integrations/micronaut/pom.xml install
+mvn -f integrations/vertx/pom.xml install
 
 # In tenio-examples
 mvn test package
@@ -130,6 +132,9 @@ public final class SimpleServer extends AbstractHandler implements EventConnecti
 | example13 | Framework services: command routing/execution, recovery, delivery, performance, room discovery and replicated state | configuration.example13.xml |
 | example14 | Standalone Java 7 SDK: TCP/UDP, WebSocket, rooms, commands, recovery and state | configuration.example14.xml |
 | example15 | Spring MVC, Spring Data JPA with H2, and TenIO TCP commands sharing one transactional service | [Spring Boot leaderboard](docs/example15.md) |
+| example16 | Micronaut lifecycle, constructor injection and a TenIO TCP command | [Micronaut greeting](docs/example16.md) |
+| example17 | Quarkus CDI and TenIO TCP, packaged as a separate JVM app | [Quarkus greeting](docs/example17.md) |
+| example18 | Vert.x worker lifecycle, event bus and TenIO TCP | [Vert.x greeting](docs/example18.md) |
 
 Example6 defaults to 100 clients. Use `-Dtenio.clients=10000` before the main class to opt into a larger load test. It uses one platform reader thread per client and is a demonstration, not a high-scale benchmark driver.
 
@@ -346,6 +351,18 @@ The SDK keeps its own 1.0.0 artifact version and requires no server library at r
 The Spring MVC API and TenIO TCP command share a transactional service backed by Spring Data JPA and H2. The handlers use the starter's composed annotations. Example 15 uses the same Maven source root as the other examples.
 
 Run `com.tenio.examples.example15.LeaderboardApplication` in IntelliJ with Java 21 and the repository root as the working directory. After packaging, the executable is `target/tenio-examples-1.2.0-SNAPSHOT-example15.jar`. See the [leaderboard walkthrough](docs/example15.md) for a TCP score submission and HTTP readback.
+
+## Example 16: Micronaut greeting
+
+Run a TenIO TCP server inside Micronaut and send a command to a handler backed by a Micronaut-injected service. See the [IntelliJ and Maven walkthrough](docs/example16.md).
+
+## Example 17: Quarkus greeting
+
+Run a packaged Quarkus JVM application that registers CDI-created TenIO handlers. Its dedicated SDK client connects on port `8034`. See the [Quarkus walkthrough](docs/example17.md).
+
+## Example 18: Vert.x greeting
+
+Deploy TenIO in Vert.x and send a command that obtains its reply from the Vert.x event bus. Its dedicated SDK client connects on port `8035`. See the [Vert.x walkthrough](docs/example18.md).
 
 ## Shared Example Client
 

@@ -43,6 +43,7 @@
 		<org.apache.commons.version>3.20.0</org.apache.commons.version>
 
 		<spring-boot.version>4.2.0</spring-boot.version>
+		<micronaut.version>4.9.4</micronaut.version>
 
 		<maven.compiler.plugin.version>3.15.0</maven.compiler.plugin.version>
 		<maven.assembly.plugin.version>3.7.1</maven.assembly.plugin.version>
@@ -63,6 +64,16 @@
     </dependencyManagement>
 
 	<dependencies>
+        <dependency>
+            <groupId>io.github.congcoi123</groupId>
+            <artifactId>tenio-vertx</artifactId>
+            <version>${io.github.congcoi123.tenio.core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.congcoi123</groupId>
+            <artifactId>tenio-micronaut</artifactId>
+            <version>${io.github.congcoi123.tenio.core.version}</version>
+        </dependency>
         <dependency>
             <groupId>io.github.congcoi123</groupId>
             <artifactId>tenio-spring-boot-starter</artifactId>
@@ -135,6 +146,13 @@
 				<configuration>
 					<source>${maven.compiler.source}</source>
 					<target>${maven.compiler.target}</target>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>io.micronaut</groupId>
+                            <artifactId>micronaut-inject-java</artifactId>
+                            <version>${micronaut.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
 				</configuration>
 			</plugin>
 			<plugin>
