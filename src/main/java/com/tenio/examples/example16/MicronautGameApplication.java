@@ -26,7 +26,9 @@ package com.tenio.examples.example16;
 
 import io.micronaut.context.ApplicationContext;
 
-/** Runs the TenIO command example in a Micronaut application context. */
+/**
+ * Runs the TenIO command example in a Micronaut application context.
+ */
 public final class MicronautGameApplication {
 
     private MicronautGameApplication() {

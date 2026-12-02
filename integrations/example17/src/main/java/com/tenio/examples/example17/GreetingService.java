@@ -28,7 +28,9 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
-/** CDI service that supplies the text for the TenIO command. */
+/**
+ * CDI service that supplies the text for the TenIO command.
+ */
 @Singleton
 final class GreetingService {
 

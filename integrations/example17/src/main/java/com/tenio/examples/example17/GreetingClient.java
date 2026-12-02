@@ -34,7 +34,9 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayDeque;
 
-/** Sends the greeting command over TCP with the TenIO Java SDK. */
+/**
+ * Sends the greeting command over TCP with the TenIO Java SDK.
+ */
 public final class GreetingClient {
 
     private static final String DEFAULT_ADDRESS = "tcp://127.0.0.1:8034";
@@ -49,7 +51,7 @@ public final class GreetingClient {
      * Logs in, requests a greeting, and prints the reply.
      *
      * @param args player name and optional TCP URL
-     * @throws IOException if a network operation fails
+     * @throws IOException          if a network operation fails
      * @throws InterruptedException if waiting for a reply is interrupted
      */
     public static void main(String[] args) throws IOException, InterruptedException {

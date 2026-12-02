@@ -24,10 +24,11 @@ THE SOFTWARE.
 
 package com.tenio.examples.example15;
 
-import java.util.List;
-import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 class ScoreService {
@@ -39,6 +40,10 @@ class ScoreService {
 
     ScoreService(ScoreRepository repository) {
         this.repository = repository;
+    }
+
+    static boolean isValidPlayerName(String name) {
+        return name != null && !name.isBlank() && name.length() <= MAX_NAME_LENGTH;
     }
 
     @Transactional
@@ -57,10 +62,6 @@ class ScoreService {
     @Transactional(readOnly = true)
     public Optional<Score> find(long id) {
         return repository.findById(id).map(ScoreEntry::summary);
-    }
-
-    static boolean isValidPlayerName(String name) {
-        return name != null && !name.isBlank() && name.length() <= MAX_NAME_LENGTH;
     }
 
     record Score(long id, String playerName, int points) {

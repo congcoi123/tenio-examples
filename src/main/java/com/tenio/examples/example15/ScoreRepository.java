@@ -24,8 +24,9 @@ THE SOFTWARE.
 
 package com.tenio.examples.example15;
 
-import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
 
 interface ScoreRepository extends JpaRepository<ScoreEntry, Long> {
 

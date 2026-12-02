@@ -27,9 +27,12 @@ package com.tenio.examples.example17;
 import com.tenio.quarkus.TenioComponents;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Singleton;
+
 import java.util.List;
 
-/** Supplies the TenIO roles using the same bean instances CDI created. */
+/**
+ * Supplies the TenIO roles using the same bean instances CDI created.
+ */
 @Singleton
 final class GreetingComponents {
 

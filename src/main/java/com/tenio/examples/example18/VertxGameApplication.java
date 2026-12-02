@@ -26,9 +26,12 @@ package com.tenio.examples.example18;
 
 import com.tenio.vertx.TenioVerticle;
 import io.vertx.core.Vertx;
+
 import java.util.List;
 
-/** Deploys TenIO alongside the application's Vert.x event loop. */
+/**
+ * Deploys TenIO alongside the application's Vert.x event loop.
+ */
 public final class VertxGameApplication {
 
     private VertxGameApplication() {

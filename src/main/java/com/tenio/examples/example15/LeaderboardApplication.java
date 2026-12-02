@@ -24,11 +24,14 @@ THE SOFTWARE.
 
 package com.tenio.examples.example15;
 
-import java.util.Map;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-/** Runs the HTTP API and the TenIO TCP listener in one Spring Boot application. */
+import java.util.Map;
+
+/**
+ * Runs the HTTP API and the TenIO TCP listener in one Spring Boot application.
+ */
 @SpringBootApplication
 public class LeaderboardApplication {
 

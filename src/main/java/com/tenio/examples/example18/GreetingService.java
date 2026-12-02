@@ -28,7 +28,9 @@ import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 import io.vertx.core.eventbus.Message;
 
-/** Supplies a greeting through the Vert.x event bus. */
+/**
+ * Supplies a greeting through the Vert.x event bus.
+ */
 final class GreetingService {
 
     private static final String GREETING_ADDRESS = "example18.greeting";

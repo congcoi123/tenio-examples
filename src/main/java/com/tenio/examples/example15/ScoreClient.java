@@ -29,11 +29,14 @@ import com.tenio.client.ClientOptions;
 import com.tenio.client.TenioClient;
 import com.tenio.client.codec.WireFormat;
 import com.tenio.client.data.DataMap;
+
 import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayDeque;
 
-/** Submits one score over TenIO TCP using the standalone Java SDK. */
+/**
+ * Submits one score over TenIO TCP using the standalone Java SDK.
+ */
 public final class ScoreClient {
 
     private static final Duration RESPONSE_TIMEOUT = Duration.ofSeconds(5);
@@ -47,7 +50,7 @@ public final class ScoreClient {
      * Logs in, submits a score, and prints the persisted entry ID.
      *
      * @param args player name, points, and optional TCP URL
-     * @throws IOException if a network operation fails
+     * @throws IOException          if a network operation fails
      * @throws InterruptedException if waiting for a reply is interrupted
      */
     public static void main(String[] args) throws IOException, InterruptedException {

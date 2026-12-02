@@ -38,7 +38,9 @@ import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
 import com.tenio.core.network.entity.session.Session;
 
-/** TenIO handlers instantiated by Vert.x for the local greeting demo. */
+/**
+ * TenIO handlers instantiated by Vert.x for the local greeting demo.
+ */
 public final class GreetingNetwork {
 
     static final short GREET = 1;
@@ -48,11 +50,15 @@ public final class GreetingNetwork {
     private GreetingNetwork() {
     }
 
-    /** Reads the command code from application ZeroMap requests. */
+    /**
+     * Reads the command code from application ZeroMap requests.
+     */
     @Component(profile = PROFILE)
     public static final class CommandPolicy implements ClientCommandPolicy {
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public CommandRequest applyPolicy(DataCollection message) {
             if (message instanceof ZeroMap request
@@ -64,15 +70,19 @@ public final class GreetingNetwork {
         }
     }
 
-    /** Admits a local player and confirms login over TCP. */
+    /**
+     * Admits a local player and confirms login over TCP.
+     */
     @EventHandler(profile = PROFILE)
     public static final class Login extends AbstractHandler
             implements EventConnectionEstablishedResult<DataCollection>, EventPlayerLogin<Player> {
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void onConnectionEstablishedResult(Session session, DataCollection data,
-                                                   ConnectionEstablishedResult result) {
+                                                  ConnectionEstablishedResult result) {
             if (result == ConnectionEstablishedResult.SUCCESS && data instanceof ZeroMap request
                     && request.containsKey("name")
                     && request.getZeroElement("name").getData() instanceof String name
@@ -81,7 +91,9 @@ public final class GreetingNetwork {
             }
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void onPlayerLogin(Player player) {
             response().setContent(map().putString("kind", "welcome"))
@@ -89,7 +101,9 @@ public final class GreetingNetwork {
         }
     }
 
-    /** Replies with a greeting configured and injected by Vert.x. */
+    /**
+     * Replies with a greeting configured and injected by Vert.x.
+     */
     @ClientCommand(value = GREET, name = "Greet", profile = PROFILE, requestsPerSecond = 2, burst = 4)
     public static final class GreetCommand extends AbstractClientCommandHandler<Player, DataCollection> {
 
@@ -99,7 +113,9 @@ public final class GreetingNetwork {
             this.service = service;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void execute(Player player, DataCollection data) {
             service.greet(player.getIdentity())

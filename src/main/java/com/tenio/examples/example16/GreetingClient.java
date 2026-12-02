@@ -29,11 +29,14 @@ import com.tenio.client.ClientOptions;
 import com.tenio.client.TenioClient;
 import com.tenio.client.codec.WireFormat;
 import com.tenio.client.data.DataMap;
+
 import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayDeque;
 
-/** Sends the greeting command over TCP with the TenIO Java SDK. */
+/**
+ * Sends the greeting command over TCP with the TenIO Java SDK.
+ */
 public final class GreetingClient {
 
     private static final Duration RESPONSE_TIMEOUT = Duration.ofSeconds(5);
@@ -47,7 +50,7 @@ public final class GreetingClient {
      * Logs in, requests a greeting, and prints the reply.
      *
      * @param args player name and optional TCP URL
-     * @throws IOException if a network operation fails
+     * @throws IOException          if a network operation fails
      * @throws InterruptedException if waiting for a reply is interrupted
      */
     public static void main(String[] args) throws IOException, InterruptedException {

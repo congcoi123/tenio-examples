@@ -28,7 +28,9 @@ import io.micronaut.context.annotation.Requires;
 import io.micronaut.context.annotation.Value;
 import jakarta.inject.Singleton;
 
-/** Micronaut-owned service that supplies the text for the TenIO command. */
+/**
+ * Micronaut-owned service that supplies the text for the TenIO command.
+ */
 @Singleton
 @Requires(env = "example16")
 final class GreetingService {
