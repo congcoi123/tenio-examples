@@ -4,7 +4,7 @@ Quarkus CDI creates the TenIO login handler, routing policy, and greeting comman
 
 ## Build and run
 
-Use Java 21. From the Core checkout, install the adapter after installing Core.
+Use Java 21. If you are building TenIO from source, install Core and the Quarkus adapter from the Core repository:
 
 ```sh
 mvn -Dgpg.skip=true install

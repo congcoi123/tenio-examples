@@ -2,7 +2,7 @@
 
 Deploying `TenioVerticle` starts the TCP server on `127.0.0.1:8035`. The greeting command sends a request to a Vert.x event bus consumer and forwards its reply to the TenIO client. The TenIO deployment runs startup and shutdown on a worker thread.
 
-Install the Core and integration snapshots listed in the [main README](../README.md#build-and-run). Run both commands from the Examples root, in separate terminals.
+Use Java 21. When building TenIO from source, follow the [local installation steps](../README.md#build-and-run). Run both commands from the Examples root, in separate terminals.
 
 ```sh
 mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.mainClass=com.tenio.examples.example18.VertxGameApplication

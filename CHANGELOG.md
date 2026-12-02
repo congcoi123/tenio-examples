@@ -124,7 +124,7 @@
 - Improved WebSocket room handling, movement validation and local configuration defaults.
 - Updated documentation for framework services, default policies and WS/WSS setup.
 
-## Unreleased (1.2.0-SNAPSHOT)
+## 1.2.0 2026-12-02 Feature release
 
 - Added Example 15, a leaderboard that shares a transactional service between Spring MVC endpoints and TenIO TCP commands and stores scores in H2 through Spring Data JPA.
 - Demonstrated the starter's composed annotations and added IntelliJ and command-line run instructions.

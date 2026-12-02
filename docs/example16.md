@@ -2,18 +2,7 @@
 
 Micronaut instantiates `GreetCommand` and injects `GreetingService`. TenIO routes command `1` to that instance and sends its reply over TCP. The greeting text comes from Micronaut configuration, and the TenIO XML selects the server port and profile.
 
-## Install the local snapshots
-
-Use JDK 21. From the TenIO Core repository containing the integrations, run:
-
-```sh
-mvn -Dgpg.skip=true install
-mvn -f integrations/spring-boot/pom.xml install
-mvn -f integrations/micronaut/pom.xml install
-mvn -f integrations/vertx/pom.xml install
-```
-
-The Examples build compiles both framework demos and uses both local artifacts.
+Use Java 21. When building TenIO from source, follow the [local installation steps](../README.md#build-and-run).
 
 ## Run in IntelliJ
 

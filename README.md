@@ -32,11 +32,17 @@
   <a href="https://github.com/congcoi123/tenio-examples#readme">Examples</a>
 </p>
 
-TenIO Examples `1.2.0-SNAPSHOT` uses Java 21, `tenio-core:1.2.0-SNAPSHOT`, and `tenio-engine:1.0.0`.
+TenIO Examples `1.2.0` uses Java 21, `tenio-core:1.2.0`, and `tenio-engine:1.0.0`.
 
 ## Build and run
 
-Install the Core, Spring Boot starter, Micronaut and Vert.x integration snapshots locally before building the examples.
+Build from the Examples repository root with Java 21. The POM uses the TenIO Core and integration artifacts at version `1.2.0`.
+
+```sh
+mvn clean verify
+```
+
+When building against a local TenIO Core checkout, install Core and the integrations first.
 
 ```sh
 # In tenio-core
@@ -44,22 +50,19 @@ mvn -Dgpg.skip=true install
 mvn -f integrations/spring-boot/pom.xml install
 mvn -f integrations/micronaut/pom.xml install
 mvn -f integrations/vertx/pom.xml install
-
-# In tenio-examples
-mvn test package
 ```
 
 The assembly defaults to example1's login server. Run it from the examples directory:
 
 ```sh
-java -jar target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar configuration.example1.xml
+java -jar target/tenio-examples-1.2.0-jar-with-dependencies.jar configuration.example1.xml
 ```
 
 For another entry point, use the assembled JAR as the classpath:
 
 ```sh
-java -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example3.TestServerAccessDatagramChannel configuration.example3.xml
-java -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example3.TestClientAccessDatagramChannel
+java -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example3.TestServerAccessDatagramChannel configuration.example3.xml
+java -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example3.TestClientAccessDatagramChannel
 ```
 
 Start each server before its client. Each example uses its own package as its component scan root. Start separate examples in separate JVMs; the server runtime still contains global services. TCP uses port 8032 unless its configuration says otherwise. Clients currently target localhost; the shared transports also accept explicit remote hosts.
@@ -143,8 +146,8 @@ Example6 defaults to 100 clients. Use `-Dtenio.clients=10000` before the main cl
 Start the server, then run the client in another terminal:
 
 ```sh
-java -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example7.TestServerWebsocket configuration.example7.xml
-java -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket
+java -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example7.TestServerWebsocket configuration.example7.xml
+java -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket
 ```
 
 `TestClientWebsocket` uses the JDK `java.net.http.WebSocket` transport and TenIO Common MessagePack
@@ -159,7 +162,7 @@ The room accepts two participants. Run clients with distinct names when testing 
 An optional URI and player name can be passed after the main class:
 
 ```sh
-java -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket ws://localhost:8033/websocket Alice
+java -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket ws://localhost:8033/websocket Alice
 ```
 
 The configuration binds to `127.0.0.1` and disables TenIO packet compression for this plain
@@ -197,13 +200,13 @@ See the TenIO Core README for the full profile reference.
 Run the same server with different XML files:
 
 ```sh
-java -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example12.TestServerProfiles configuration.example12.development.xml
+java -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example12.TestServerProfiles configuration.example12.development.xml
 ```
 
 In another terminal:
 
 ```sh
-java -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example12.TestClientProfiles
+java -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example12.TestClientProfiles
 ```
 
 Stop the server, then repeat with another configuration:
@@ -236,20 +239,17 @@ Choose **one** of development or production in this example. Activating both int
 
 ## Example 13: Framework services
 
-Install the updated core from the accompanying changes first; the example uses the framework service APIs in the updated core:
+Build the examples from the repository root and start the server:
 
 ```sh
-# In tenio-core
-mvn -Dgpg.skip=true clean install
-# In tenio-examples
 mvn clean verify
-java -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example13.TestServerCapabilities configuration.example13.xml
+java -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example13.TestServerCapabilities configuration.example13.xml
 ```
 
 In a second terminal, run the finite walkthrough client:
 
 ```sh
-java -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example13.TestClientCapabilities
+java -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example13.TestClientCapabilities
 ```
 
 | Framework feature | Example implementation | What to observe |
@@ -300,7 +300,7 @@ Build the examples, then run from this repository directory:
 
 ```sh
 mvn clean install
-java -Dlog4j.configurationFile=log4j2.sdk-showcase.xml -cp target/tenio-examples-1.2.0-SNAPSHOT-jar-with-dependencies.jar com.tenio.examples.example14.TestServerSdkShowcase configuration.example14.xml
+java -Dlog4j.configurationFile=log4j2.sdk-showcase.xml -cp target/tenio-examples-1.2.0-jar-with-dependencies.jar com.tenio.examples.example14.TestServerSdkShowcase configuration.example14.xml
 ```
 
 The dedicated INFO configuration avoids logging authentication payloads. Defaults are TCP 8032, UDP 20004, WebSocket 8033 (`/websocket`) and HTTP 9999 (`/ping`), bound to localhost. The selected server profiles enable metrics, local monitoring, history and performance archives. The monitor window is skipped on headless hosts.
@@ -350,7 +350,7 @@ The SDK keeps its own 1.0.0 artifact version and requires no server library at r
 
 The Spring MVC API and TenIO TCP command share a transactional service backed by Spring Data JPA and H2. The handlers use the starter's composed annotations. Example 15 uses the same Maven source root as the other examples.
 
-Run `com.tenio.examples.example15.LeaderboardApplication` in IntelliJ with Java 21 and the repository root as the working directory. After packaging, the executable is `target/tenio-examples-1.2.0-SNAPSHOT-example15.jar`. See the [leaderboard walkthrough](docs/example15.md) for a TCP score submission and HTTP readback.
+Run `com.tenio.examples.example15.LeaderboardApplication` in IntelliJ with Java 21 and the repository root as the working directory. After packaging, the executable is `target/tenio-examples-1.2.0-example15.jar`. See the [leaderboard walkthrough](docs/example15.md) for a TCP score submission and HTTP readback.
 
 ## Example 16: Micronaut greeting
 

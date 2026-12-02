@@ -4,20 +4,11 @@ One Java 21 application serves a Spring MVC API on port 8080 and TenIO TCP on po
 
 ## Build and run
 
-Install Core and the integration snapshots used by the shared Examples build from the TenIO Core checkout that contains the integration.
-
-```sh
-mvn -Dgpg.skip=true install
-mvn -f integrations/spring-boot/pom.xml install
-mvn -f integrations/micronaut/pom.xml install
-mvn -f integrations/vertx/pom.xml install
-```
-
-From the TenIO Examples repository root, build the examples. Stop any other examples using port 8032 first.
+Use Java 21. When building TenIO from source, follow the [local installation steps](../README.md#build-and-run). From the TenIO Examples repository root, build the examples. Stop any other examples using port 8032 first.
 
 ```sh
 mvn clean package
-java -jar target/tenio-examples-1.2.0-SNAPSHOT-example15.jar
+java -jar target/tenio-examples-1.2.0-example15.jar
 ```
 
 In IntelliJ, reload the root Maven project and run `com.tenio.examples.example15.LeaderboardApplication` with Java 21. Use the repository root as the working directory so the application finds `configuration.example15.xml`.
