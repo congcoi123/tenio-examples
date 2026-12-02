@@ -48,6 +48,7 @@ When building against a local TenIO Core checkout, install Core and the integrat
 # In tenio-core
 mvn -Dgpg.skip=true install
 mvn -f integrations/spring-boot/pom.xml install
+mvn -f integrations/quarkus/pom.xml install
 mvn -f integrations/micronaut/pom.xml install
 mvn -f integrations/vertx/pom.xml install
 ```
