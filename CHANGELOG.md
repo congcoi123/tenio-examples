@@ -133,3 +133,7 @@
 ## 1.2.1 2026-12-03 Patch release
 - Move the Spring Boot, Micronaut, Quarkus, and Vert.x examples into independent Maven projects under `integrations/`.
 - Use TenIO Core and integration artifacts at version 1.2.1.
+
+## 1.3.0 2026-12-04 Feature release
+- Use TenIO Core and integration artifacts at version 1.3.0.
+- Demonstrate command-line overrides for the SimpleServer name, listen port, and login greeting.

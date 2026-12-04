@@ -32,7 +32,7 @@
   <a href="https://github.com/congcoi123/tenio-examples#readme">Examples</a>
 </p>
 
-TenIO Examples `1.2.1` uses Java 21, `tenio-core:1.2.1`, and `tenio-engine:1.0.0`.
+TenIO Examples `1.3.0` uses Java 21, `tenio-core:1.3.0`, and `tenio-engine:1.0.0`.
 
 ## Build and run
 
@@ -51,72 +51,49 @@ mvn -Dgpg.skip=true install
 The assembly defaults to example1's login server. Run it from the examples directory:
 
 ```sh
-java -jar target/tenio-examples-1.2.1-jar-with-dependencies.jar configuration.example1.xml
+java -jar target/tenio-examples-1.3.0-jar-with-dependencies.jar configuration.example1.xml
 ```
 
 For another entry point, use the assembled JAR as the classpath:
 
 ```sh
-java -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example3.TestServerAccessDatagramChannel configuration.example3.xml
-java -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example3.TestClientAccessDatagramChannel
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example3.TestServerAccessDatagramChannel configuration.example3.xml
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example3.TestClientAccessDatagramChannel
 ```
 
 Start each server before its client. Each example uses its own package as its component scan root. Start separate examples in separate JVMs; the server runtime still contains global services. TCP uses port 8032 unless its configuration says otherwise. Clients currently target localhost; the shared transports also accept explicit remote hosts.
 
-## Simple Implementation
-- Establishes a simple server with only a single Java class
+## Simple server with configuration overrides
 
-```Java
-/**
- * This class shows how a simple server handle messages that come from a client.
- */
-@Bootstrap
-@EventHandler
-public final class SimpleServer extends AbstractHandler implements EventConnectionEstablishedResult<ZeroMap>,
-        EventPlayerLogin<Player>, EventReceivedMessageFromPlayer<Player, DataCollection> {
+Example 0 echoes ZeroMap and MessagePack messages and shows the effective server name, TCP endpoint, and greeting at startup. The launcher forwards `main(String[] params)` to `ApplicationLauncher.run(TestSimpleServer.class, params)`.
 
-    static void main() {
-        ApplicationLauncher.run(SimpleServer.class);
-    }
+Build the examples, then run this from the repository root:
 
-    @Override
-    public void onConnectionEstablishedResult(Session session, ZeroMap message, ConnectionEstablishedResult result) {
-        if (result == ConnectionEstablishedResult.SUCCESS) {
-            api().login(message.getString(SharedEventKey.KEY_PLAYER_LOGIN), session);
-        }
-    }
-
-    @Override
-    public void onPlayerLogin(Player player) {
-        var parcel = map().putString(SharedEventKey.KEY_PLAYER_LOGIN,
-                String.format("Welcome to server: %s", player.getIdentity()));
-
-        response().setContent(parcel).setRecipientPlayer(player).write();
-    }
-
-    @Override
-    public void onReceivedMessageFromPlayer(Player player, DataCollection message) {
-        DataCollection parcel = null;
-        if (message instanceof ZeroMap request) {
-            parcel = map().putString(SharedEventKey.KEY_CLIENT_SERVER_ECHO,
-                    String.format("Echo(%s): %s", player.getIdentity(),
-                            request.getString(SharedEventKey.KEY_CLIENT_SERVER_ECHO)));
-        } else if (message instanceof MsgPackMap request) {
-            parcel = msgmap().putString(SharedEventKey.KEY_CLIENT_SERVER_ECHO,
-                    String.format("Echo(%s): %s", player.getIdentity(),
-                            request.getString(SharedEventKey.KEY_CLIENT_SERVER_ECHO)));
-        }
-
-        response().setContent(parcel).setRecipientPlayer(player).write();
-    }
-}
+```sh
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example0.TestSimpleServer "--server-name=Override Demo" --server-address=127.0.0.1 --socket.tcp.port=8039 "--extension.greeting=Hello from the command line"
 ```
+
+The bundled XML supplies the baseline. The arguments change the server name and listen port and add a greeting that the XML does not declare. Look for:
+
+```text
+[SIMPLE SERVER] Override Demo | TCP 127.0.0.1:8039 | Hello from the command line
+```
+
+Open another terminal and connect the client to the new port:
+
+```sh
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example0.TestSimpleClient 8039
+```
+
+The client receives `Hello from the command line: <player>` on login. In IntelliJ, use the same server options under **Program arguments** and set the client's program argument to `8039`. Omit the client argument to connect on the default port, `8032`. To select an external XML file for the server, add a leading XML path or a `--config=path/to/server.xml` option.
+
+[TenIO Core configuration override reference](https://github.com/congcoi123/tenio-core/blob/master/docs/configuration-overrides.md)
 
 ## Examples
 
 | Package | Demonstrates | Configuration |
 | --- | --- | --- |
-| example0 | Minimal server and mixed ZeroMap/MsgPack echoes | Embedded default; accepts an XML path |
+| example0 | Minimal server and mixed ZeroMap/MsgPack echoes | Embedded default; accepts an XML path and program overrides |
 | example1 | Login, request policy, custom codec extension points | configuration.example1.xml |
 | example2 | Finite state machine and message dispatch | No network server |
 | example3 | TCP login, UDP registration, convey ID, ZeroMap echo | configuration.example3.xml |
@@ -142,8 +119,8 @@ Example6 defaults to 100 clients. Use `-Dtenio.clients=10000` before the main cl
 Start the server, then run the client in another terminal:
 
 ```sh
-java -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example7.TestServerWebsocket configuration.example7.xml
-java -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example7.TestServerWebsocket configuration.example7.xml
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket
 ```
 
 `TestClientWebsocket` uses the JDK `java.net.http.WebSocket` transport and TenIO Common MessagePack
@@ -158,7 +135,7 @@ The room accepts two participants. Run clients with distinct names when testing 
 An optional URI and player name can be passed after the main class:
 
 ```sh
-java -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket ws://localhost:8033/websocket Alice
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket ws://localhost:8033/websocket Alice
 ```
 
 The configuration binds to `127.0.0.1` and disables TenIO packet compression for this plain
@@ -196,13 +173,13 @@ See the TenIO Core README for the full profile reference.
 Run the same server with different XML files:
 
 ```sh
-java -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example12.TestServerProfiles configuration.example12.development.xml
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example12.TestServerProfiles configuration.example12.development.xml
 ```
 
 In another terminal:
 
 ```sh
-java -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example12.TestClientProfiles
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example12.TestClientProfiles
 ```
 
 Stop the server, then repeat with another configuration:
@@ -239,13 +216,13 @@ Build the examples from the repository root and start the server:
 
 ```sh
 mvn clean verify
-java -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example13.TestServerCapabilities configuration.example13.xml
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example13.TestServerCapabilities configuration.example13.xml
 ```
 
 In a second terminal, run the finite walkthrough client:
 
 ```sh
-java -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example13.TestClientCapabilities
+java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example13.TestClientCapabilities
 ```
 
 | Framework feature | Example implementation | What to observe |
@@ -296,7 +273,7 @@ Build the examples, then run from this repository directory:
 
 ```sh
 mvn clean install
-java -Dlog4j.configurationFile=log4j2.sdk-showcase.xml -cp target/tenio-examples-1.2.1-jar-with-dependencies.jar com.tenio.examples.example14.TestServerSdkShowcase configuration.example14.xml
+java -Dlog4j.configurationFile=log4j2.sdk-showcase.xml -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example14.TestServerSdkShowcase configuration.example14.xml
 ```
 
 The dedicated INFO configuration avoids logging authentication payloads. Defaults are TCP 8032, UDP 20004, WebSocket 8033 (`/websocket`) and HTTP 9999 (`/ping`), bound to localhost. The selected server profiles enable metrics, local monitoring, history and performance archives. The monitor window is skipped on headless hosts.

@@ -50,7 +50,11 @@ public final class TestSimpleClient implements SocketListener<DataCollection> {
   private final ClientTasks tasks = new ClientTasks();
 
   public TestSimpleClient() throws IOException {
-    tcp = new TCP("localhost", SOCKET_PORT, 5000);
+    this(SOCKET_PORT);
+  }
+
+  private TestSimpleClient(int port) throws IOException {
+    tcp = new TCP("localhost", port, 5000);
     tcp.handleDisconnection(tasks::close);
     String name = ClientUtility.generateRandomString(5);
     var request = DataUtility.newZeroMap().putString(SharedEventKey.KEY_PLAYER_LOGIN, name);
@@ -59,10 +63,13 @@ public final class TestSimpleClient implements SocketListener<DataCollection> {
   }
 
   /**
-   * The entry point
+   * Connects to the example server.
+   *
+   * @param args optional TCP port
+   * @throws IOException if a connection cannot be opened
    */
   public static void main(String[] args) throws IOException {
-    new TestSimpleClient();
+    new TestSimpleClient(args.length == 0 ? SOCKET_PORT : Integer.parseInt(args[0]));
   }
 
   @Override

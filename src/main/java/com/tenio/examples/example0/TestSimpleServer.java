@@ -30,25 +30,48 @@ import com.tenio.common.data.zero.ZeroMap;
 import com.tenio.core.ApplicationLauncher;
 import com.tenio.core.bootstrap.annotation.Bootstrap;
 import com.tenio.core.bootstrap.annotation.EventHandler;
+import com.tenio.core.bootstrap.annotation.Setting;
+import com.tenio.core.configuration.CoreConfiguration;
+import com.tenio.core.configuration.define.CoreConfigurationType;
 import com.tenio.core.entity.Player;
 import com.tenio.core.entity.define.result.ConnectionEstablishedResult;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
 import com.tenio.core.handler.event.EventReceivedMessageFromPlayer;
+import com.tenio.core.handler.event.EventServerInitialization;
+import com.tenio.core.network.configuration.SocketConfiguration;
 import com.tenio.core.network.entity.session.Session;
 import com.tenio.examples.server.SharedEventKey;
+import java.util.Map;
 
 /**
- * This class shows how a simple server handle messages that come from a client.
+ * Echoes client messages and demonstrates configuration overrides.
  */
 @Bootstrap
 @EventHandler
 public final class TestSimpleServer extends AbstractHandler implements EventConnectionEstablishedResult<ZeroMap>,
-        EventPlayerLogin<Player>, EventReceivedMessageFromPlayer<Player, DataCollection> {
+        EventPlayerLogin<Player>, EventReceivedMessageFromPlayer<Player, DataCollection>,
+        EventServerInitialization {
+
+  private static final String DEFAULT_GREETING = "Welcome to server";
+
+  /**
+   * Runs the server with an optional XML path and command-line overrides.
+   *
+   * @param params TenIO startup arguments
+   */
 
   public static void main(String[] params) {
     ApplicationLauncher.run(TestSimpleServer.class, params);
+  }
+
+  @Override
+  public void onServerInitialization(String serverName) {
+    var tcp = (SocketConfiguration) configuration().get(CoreConfigurationType.NETWORK_TCP);
+    var address = configuration().getString(CoreConfigurationType.SERVER_ADDRESS);
+    var endpoint = tcp == null ? "disabled" : address + ":" + tcp.port();
+    info("SIMPLE SERVER", serverName + " | TCP " + endpoint + " | " + greeting());
   }
 
   @Override
@@ -61,9 +84,27 @@ public final class TestSimpleServer extends AbstractHandler implements EventConn
   @Override
   public void onPlayerLogin(Player player) {
     var parcel = map().putString(SharedEventKey.KEY_PLAYER_LOGIN,
-            String.format("Welcome to server: %s", player.getIdentity()));
+            String.format("%s: %s", greeting(), player.getIdentity()));
 
     response().setContent(parcel).setRecipientPlayer(player).write();
+  }
+
+  private String greeting() {
+    return ((SimpleConfiguration) configuration()).greeting;
+  }
+
+  /**
+   * Reads the example's greeting from TenIO extension properties.
+   */
+  @Setting
+  public static final class SimpleConfiguration extends CoreConfiguration {
+
+    private String greeting;
+
+    @Override
+    protected void extend(Map<String, String> properties) {
+      greeting = properties.getOrDefault("greeting", DEFAULT_GREETING);
+    }
   }
 
   @Override
