@@ -8,7 +8,7 @@ Use Java 21. When building TenIO from source, follow the [local installation ste
 
 ```sh
 mvn clean package
-java -jar target/tenio-example15-1.2.1.jar
+java -jar target/tenio-example15-1.3.0.jar
 ```
 
 In IntelliJ, import `integrations/example15/pom.xml` and create an **Application** run configuration for `com.tenio.examples.example15.LeaderboardApplication` with JDK 21. In **Run → Edit Configurations**, set **Working directory** to the absolute path of `tenio-examples/integrations/example15`. Leave **Program arguments** empty to use the shipped defaults.
