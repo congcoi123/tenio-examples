@@ -136,4 +136,5 @@
 
 ## 1.3.0 2026-12-04 Feature release
 - Use TenIO Core and integration artifacts at version 1.3.0.
+- Use TenIO Engine at version 1.1.0.
 - Demonstrate command-line overrides for the SimpleServer name, listen port, and login greeting.

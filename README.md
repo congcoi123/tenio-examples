@@ -32,7 +32,7 @@
   <a href="https://github.com/congcoi123/tenio-examples#readme">Examples</a>
 </p>
 
-TenIO Examples `1.3.0` uses Java 21, `tenio-core:1.3.0`, and `tenio-engine:1.0.0`.
+TenIO Examples `1.3.0` uses Java 21, `tenio-core:1.3.0`, and `tenio-engine:1.1.0`.
 
 ## Build and run
 
