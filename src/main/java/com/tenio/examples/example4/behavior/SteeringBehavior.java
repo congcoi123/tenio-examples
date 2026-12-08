@@ -373,98 +373,53 @@ public final class SteeringBehavior implements Renderable {
    */
   private Vector2 doObstacleAvoidance(List<BaseGameEntity> obstacles) {
     // the detection box length is proportional to the agent's velocity
-    detectBoxLength = paramLoader.MIN_DETECTION_BOX_LENGTH
-        + (vehicle.getSpeed() / vehicle.getMaxSpeed()) * paramLoader.MIN_DETECTION_BOX_LENGTH;
+    float speedRatio = vehicle.getMaxSpeed() > 0 ? vehicle.getSpeed() / vehicle.getMaxSpeed() : 0;
+    detectBoxLength = (1 + speedRatio) * paramLoader.MIN_DETECTION_BOX_LENGTH;
 
-    // tag all obstacles within range of the box for processing
-    vehicle.getWorld().tagObstaclesWithinViewRange(vehicle, detectBoxLength);
+    var origin = vehicle.getPosition();
+    var heading = vehicle.getHeading();
+    var side = vehicle.getSide();
+    var sensorEnd = heading.clone().mul(detectBoxLength).add(origin);
+    var hit = Vector2.newInstance();
+    float closestDistanceSquared = Float.POSITIVE_INFINITY;
+    float closestSide = 0;
+    float closestRadius = 0;
 
-    // this will keep track of the closest intersecting obstacle (CIB)
-    BaseGameEntity closestIntersectingObstacle = null;
+    for (BaseGameEntity obstacle : obstacles) {
+      var center = obstacle.getPosition();
+      var offset = center.clone().sub(origin);
+      if (offset.getDotProductValue(heading) < 0) {
+        continue;
+      }
 
-    // this will be used to track the distance to the CIB
-    float distToClosestIP = MathUtility.MAX_FLOAT;
+      float radius = obstacle.getBoundingRadius() + vehicle.getBoundingRadius();
+      if (offset.getLengthSqr() <= radius * radius) {
+        hit.set(origin);
+      } else if (!Geometry.isSegmentCircleClosestIntersectPoint(
+          origin, sensorEnd, center, radius, hit)) {
+        continue;
+      }
 
-    // this will record the transformed local coordinates of the CIB
-    var localPosOfClosestObstacle = Vector2.newInstance().zero();
-
-    var it = obstacles.listIterator();
-
-    while (it.hasNext()) {
-      // if the obstacle has been tagged within range proceed
-      var curOb = it.next();
-      if (curOb.isTagged()) {
-        // calculate this obstacle's position in local space
-        var localPos = Transformation.pointToLocalSpace(curOb.getPosition(), vehicle.getHeading(),
-            vehicle.getSide(), vehicle.getPosition());
-
-        // if the local position has a negative x value then it must lay
-        // behind the agent. (in which case it can be ignored)
-        if (localPos.x >= 0) {
-          // if the distance from the x-axis to the object's position is less
-          // than its radius + half the width of the detection box then there
-          // is a potential intersection.
-          float expandedRadius = curOb.getBoundingRadius() + vehicle.getBoundingRadius();
-
-          if (Math.abs(localPos.y) < expandedRadius) {
-            // now to do a line/circle intersection test. The center of the
-            // circle is represented by (cX, cY). The intersection points are
-            // given by the formula x = cX +/-sqrt(r^2-cY^2) for y=0.
-            // We only need to look at the smallest positive value of x because
-            // that will be the closest point of intersection.
-            float cX = localPos.x;
-            float cY = localPos.y;
-
-            // we only need to calculate the sqrt part of the above equation once
-            float sqrtPart = (float) Math.sqrt(expandedRadius * expandedRadius - cY * cY);
-
-            float ip = cX - sqrtPart;
-
-            if (ip <= 0.0) {
-              ip = cX + sqrtPart;
-            }
-
-            // test to see if this is the closest so far. If it is keep a
-            // record of the obstacle and its local coordinates
-            if (ip < distToClosestIP) {
-              distToClosestIP = ip;
-
-              closestIntersectingObstacle = curOb;
-
-              localPosOfClosestObstacle = localPos;
-            }
-          }
-        }
+      float distanceSquared = origin.getDistanceSqrValue(hit);
+      if (distanceSquared < closestDistanceSquared) {
+        closestDistanceSquared = distanceSquared;
+        closestSide = offset.getDotProductValue(side);
+        closestRadius = radius;
       }
     }
 
-    // if we have found an intersecting obstacle, calculate a steering
-    // force away from it
-    var steeringForce = Vector2.newInstance().zero();
-
-    if (closestIntersectingObstacle != null) {
-      // the closer the agent is to an object, the stronger the
-      // steering force should be
-      float multiplier = 1 + (detectBoxLength - localPosOfClosestObstacle.x) /
-          detectBoxLength;
-
-      // calculate the lateral force
-      steeringForce.y =
-          (closestIntersectingObstacle.getBoundingRadius() - localPosOfClosestObstacle.y)
-              * multiplier;
-
-      // apply a braking force proportional to the obstacles distance from
-      // the vehicle.
-      final float brakingWeight = 0.2f;
-
-      steeringForce.x =
-          (closestIntersectingObstacle.getBoundingRadius() - localPosOfClosestObstacle.x)
-              * brakingWeight;
+    if (!Float.isFinite(closestDistanceSquared)) {
+      return Vector2.newInstance();
     }
 
-    // finally, convert the steering vector from local to world space
-    return Transformation.vectorToWorldSpace(steeringForce, vehicle.getHeading(),
-        vehicle.getSide());
+    float distance = (float) Math.sqrt(closestDistanceSquared);
+    float urgency = 1 - distance / detectBoxLength;
+    float lateral = (closestRadius - Math.abs(closestSide)) * (1 + urgency);
+    if (closestSide > 0) {
+      lateral = -lateral;
+    }
+    return Transformation.vectorToWorldSpace(Vector2.valueOf(-closestRadius * urgency * 0.2f,
+        lateral), heading, side);
   }
 
   /**
@@ -475,53 +430,25 @@ public final class SteeringBehavior implements Renderable {
     // the feelers are contained in a list, m_Feelers
     createSensors();
 
-    float distToThisIP = 0;
-    float distToClosestIP = MathUtility.MAX_FLOAT;
-
-    // this will hold an index into the vector of walls
-    int closestWall = -1;
-
-    var steeringForce = Vector2.newInstance().zero();
-    var closestPoint = Vector2.newInstance().zero(); // holds the closest intersection point
-
-    // examine each feeler in turn
+    var force = Vector2.newInstance();
+    var origin = vehicle.getPosition();
     for (Vector2 sensor : sensors) {
-      // run through each wall checking for any intersection points
-      for (int w = 0; w < walls.size(); ++w) {
-        distToThisIP =
-            Geometry.getDistanceTwoSegmentIntersect(vehicle.getPosition(), sensor,
-                walls.get(w).getFrom(), walls.get(w).getTo());
-        if (distToThisIP != -1) {
-          // is this the closest found so far? If so keep a record
-          if (distToThisIP < distToClosestIP) {
-            distToClosestIP = distToThisIP;
-
-            closestWall = w;
-
-            closestPoint =
-                Geometry.getPointTwoSegmentIntersect(vehicle.getPosition(), sensor,
-                    walls.get(w).getFrom(), walls.get(w).getTo());
-          }
+      float nearestDistance = Float.POSITIVE_INFINITY;
+      Wall nearestWall = null;
+      for (Wall wall : walls) {
+        float distance = Geometry.getDistanceTwoSegmentIntersect(
+            origin, sensor, wall.getFrom(), wall.getTo());
+        if (distance >= 0 && distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestWall = wall;
         }
-      } // next wall
-
-      // if an intersection point has been detected, calculate a force
-      // that will direct the agent away
-      if (closestWall >= 0) {
-        // calculate by what distance the projected position of the agent
-        // will overshoot the wall
-        var overShoot = sensor.sub(closestPoint);
-
-        // create a force in the direction of the wall normal, with a
-        // magnitude of the overshoot
-        steeringForce =
-            Vector2.newInstance().set(walls.get(closestWall).getNormal())
-                .mul(overShoot.getLength());
       }
-
-    } // next feeler
-
-    return steeringForce.clone();
+      if (nearestWall != null) {
+        float overshoot = origin.getDistanceValue(sensor) - nearestDistance;
+        force.add(nearestWall.getNormal().clone().mul(overshoot));
+      }
+    }
+    return force;
   }
 
   /**
@@ -541,7 +468,10 @@ public final class SteeringBehavior implements Renderable {
 
         // scale the force inversely proportional to the agents distance
         // from its neighbor.
-        steeringForce.add(toAgent.normalize().div(toAgent.getLength()));
+        float distanceSquared = toAgent.getLengthSqr();
+        if (distanceSquared > 0) {
+          steeringForce.add(toAgent.div(distanceSquared));
+        }
       }
     }
 
@@ -634,16 +564,18 @@ public final class SteeringBehavior implements Renderable {
 
     // iterate through the neighbors and sum up all the position vectors
     for (var pV = vehicle.getWorld().getCellSpace().getFrontOfNeighbor();
-         !vehicle.getWorld().getCellSpace()
-             .isEndOfNeighbors(); pV = vehicle.getWorld().getCellSpace().getNextOfNeighbor()) {
+         pV != null; pV = vehicle.getWorld().getCellSpace().getNextOfNeighbor()) {
       // make sure this agent isn't included in the calculations and that
       // the agent being examined is close enough
-      if (pV != vehicle) {
+      if (pV != vehicle && pV != targetAgent1) {
         var toAgent = Vector2.newInstance().set(vehicle.getPosition()).sub(pV.getPosition());
 
         // scale the force inversely proportional to the agents distance
         // from its neighbor.
-        steeringForce.add(toAgent.normalize().div(toAgent.getLength()));
+        float distanceSquared = toAgent.getLengthSqr();
+        if (distanceSquared > 0) {
+          steeringForce.add(toAgent.div(distanceSquared));
+        }
       }
 
     }
@@ -666,11 +598,10 @@ public final class SteeringBehavior implements Renderable {
 
     // iterate through the neighbors and sum up all the position vectors
     for (var pV = vehicle.getWorld().getCellSpace().getFrontOfNeighbor();
-         !vehicle.getWorld().getCellSpace()
-             .isEndOfNeighbors(); pV = vehicle.getWorld().getCellSpace().getNextOfNeighbor()) {
+         pV != null; pV = vehicle.getWorld().getCellSpace().getNextOfNeighbor()) {
       // make sure *this* agent isn't included in the calculations and that
       // the agent being examined is close enough
-      if (pV != vehicle) {
+      if (pV != vehicle && pV != targetAgent1) {
         averageHeading.add(pV.getHeading());
         ++neighborCount;
       }
@@ -701,11 +632,10 @@ public final class SteeringBehavior implements Renderable {
 
     // iterate through the neighbors and sum up all the position vectors
     for (var pV = vehicle.getWorld().getCellSpace().getFrontOfNeighbor();
-         !vehicle.getWorld().getCellSpace()
-             .isEndOfNeighbors(); pV = vehicle.getWorld().getCellSpace().getNextOfNeighbor()) {
+         pV != null; pV = vehicle.getWorld().getCellSpace().getNextOfNeighbor()) {
       // make sure *this* agent isn't included in the calculations and that
       // the agent being examined is close enough
-      if (pV != vehicle) {
+      if (pV != vehicle && pV != targetAgent1) {
         centerOfMass.add(pV.getPosition());
 
         ++neighborCount;
@@ -810,6 +740,9 @@ public final class SteeringBehavior implements Renderable {
    * it 'Arrives'.
    */
   private Vector2 doFollowPath() {
+    if (path.getCurrentWayPoint() == null) {
+      return Vector2.newInstance();
+    }
     // move to next target if close enough to current target (working in
     // distance squared space)
     if (path.getCurrentWayPoint().getDistanceSqrValue(vehicle.getPosition()) <
@@ -1042,21 +975,13 @@ public final class SteeringBehavior implements Renderable {
     // reset the steering force
     steeringForce.zero();
 
-    // use space partitioning to calculate the neighbors of this vehicle
-    // if switched on. If not, use the standard tagging system
-    if (!isSpacePartitioning()) {
-      // tag neighbors if any of the following 3 group behaviors are switched on
-      if (isBehavior(Behavior.SEPARATION) || isBehavior(Behavior.ALIGNMENT)
-          || isBehavior(Behavior.COHESION)) {
-        // vehicle.getWorld().tagVehiclesWithinViewRange(vehicle, 0.01f);
-      }
-    } else {
-      // calculate neighbors in cell-space if any of the following 3 group
-      // behaviors are switched on
-      if (isBehavior(Behavior.SEPARATION) || isBehavior(Behavior.ALIGNMENT)
-          || isBehavior(Behavior.COHESION)) {
+    if (isBehavior(Behavior.SEPARATION) || isBehavior(Behavior.ALIGNMENT)
+        || isBehavior(Behavior.COHESION)) {
+      if (isSpacePartitioning()) {
         vehicle.getWorld().getCellSpace().calculateNeighbors(vehicle.getPosition(),
-            10);
+            paramLoader.VIEW_DISTANCE);
+      } else {
+        vehicle.getWorld().tagVehiclesWithinViewRange(vehicle, paramLoader.VIEW_DISTANCE);
       }
     }
 
@@ -1179,7 +1104,7 @@ public final class SteeringBehavior implements Renderable {
     }
 
     if (isBehavior(Behavior.OFFSET_PURSUIT)) {
-      var force = doOffsetPursuit(targetAgent1, offset);
+      var force = doOffsetPursuit(targetAgent1, offset).mul(weightOffsetPursuit);
       accumulateForce(force);
     }
 
@@ -1206,84 +1131,80 @@ public final class SteeringBehavior implements Renderable {
    */
   private Vector2 getCalculateWeightedSum() {
     if (isBehavior(Behavior.WALL_AVOIDANCE)) {
-      steeringForce.add(doWallAvoidance(vehicle.getWorld().getWalls()))
-          .mul(weightWallAvoidance);
+      steeringForce.add(doWallAvoidance(vehicle.getWorld().getWalls()).mul(weightWallAvoidance));
     }
 
     if (isBehavior(Behavior.OBSTACLE_AVOIDANCE)) {
-      steeringForce.add(doObstacleAvoidance(vehicle.getWorld().getObstacles()))
-          .mul(weightObstacleAvoidance);
+      steeringForce.add(doObstacleAvoidance(vehicle.getWorld().getObstacles())
+          .mul(weightObstacleAvoidance));
     }
 
     if (isBehavior(Behavior.EVADE)) {
-      steeringForce.add(doEvade(targetAgent1)).mul(weightEvade);
+      steeringForce.add(doEvade(targetAgent1).mul(weightEvade));
+    }
+
+    if (isBehavior(Behavior.FLEE)) {
+      steeringForce.add(doFlee(vehicle.getWorld().getCrosshair()).mul(weightFlee));
     }
 
     // these next three can be combined for flocking behavior (wander is
     // also a good behavior to add into this mix)
     if (!isSpacePartitioning()) {
       if (isBehavior(Behavior.SEPARATION)) {
-        steeringForce.add(doSeparation(vehicle.getWorld().getAgents())).mul(weightSeparation);
+        steeringForce.add(doSeparation(vehicle.getWorld().getAgents()).mul(weightSeparation));
       }
 
       if (isBehavior(Behavior.ALIGNMENT)) {
-        steeringForce.add(doAlignment(vehicle.getWorld().getAgents())).mul(weightAlignment);
+        steeringForce.add(doAlignment(vehicle.getWorld().getAgents()).mul(weightAlignment));
       }
 
       if (isBehavior(Behavior.COHESION)) {
-        steeringForce.add(doCohesion(vehicle.getWorld().getAgents())).mul(weightCohesion);
+        steeringForce.add(doCohesion(vehicle.getWorld().getAgents()).mul(weightCohesion));
       }
     } else {
       if (isBehavior(Behavior.SEPARATION)) {
-        steeringForce.add(doSeparationPlus(vehicle.getWorld().getAgents()))
-            .mul(weightSeparation);
+        steeringForce.add(doSeparationPlus(vehicle.getWorld().getAgents()).mul(weightSeparation));
       }
 
       if (isBehavior(Behavior.ALIGNMENT)) {
-        steeringForce.add(doAlignmentPlus(vehicle.getWorld().getAgents())).mul(weightAlignment);
+        steeringForce.add(doAlignmentPlus(vehicle.getWorld().getAgents()).mul(weightAlignment));
       }
 
       if (isBehavior(Behavior.COHESION)) {
-        steeringForce.add(doCohesionPlus(vehicle.getWorld().getAgents())).mul(weightCohesion);
+        steeringForce.add(doCohesionPlus(vehicle.getWorld().getAgents()).mul(weightCohesion));
       }
     }
 
     if (isBehavior(Behavior.WANDER)) {
-      steeringForce.add(doWander()).mul(weightWander);
+      steeringForce.add(doWander().mul(weightWander));
     }
 
     if (isBehavior(Behavior.SEEK)) {
-      steeringForce.add(doSeek(vehicle.getWorld().getCrosshair())).mul(weightSeek);
-    }
-
-    if (isBehavior(Behavior.FLEE)) {
-      steeringForce.add(doFlee(vehicle.getWorld().getCrosshair())).mul(weightFlee);
+      steeringForce.add(doSeek(vehicle.getWorld().getCrosshair()).mul(weightSeek));
     }
 
     if (isBehavior(Behavior.ARRIVE)) {
-      steeringForce.add(doArrive(vehicle.getWorld().getCrosshair(), deceleration))
-          .mul(weightArrive);
+      steeringForce.add(doArrive(vehicle.getWorld().getCrosshair(), deceleration).mul(weightArrive));
     }
 
     if (isBehavior(Behavior.PURSUIT)) {
-      steeringForce.add(doPursuit(targetAgent1)).mul(weightPursuit);
+      steeringForce.add(doPursuit(targetAgent1).mul(weightPursuit));
     }
 
     if (isBehavior(Behavior.OFFSET_PURSUIT)) {
-      steeringForce.add(doOffsetPursuit(targetAgent1, offset)).mul(weightOffsetPursuit);
+      steeringForce.add(doOffsetPursuit(targetAgent1, offset).mul(weightOffsetPursuit));
     }
 
     if (isBehavior(Behavior.INTERPOSE)) {
-      steeringForce.add(doInterpose(targetAgent1, targetAgent2)).mul(weightInterpose);
+      steeringForce.add(doInterpose(targetAgent1, targetAgent2).mul(weightInterpose));
     }
 
     if (isBehavior(Behavior.HIDE)) {
-      steeringForce.add(doHide(targetAgent1, vehicle.getWorld().getObstacles()))
-          .mul(weightHide);
+      steeringForce.add(doHide(targetAgent1, vehicle.getWorld().getObstacles()).mul(weightHide));
     }
 
     if (isBehavior(Behavior.FOLLOW_PATH)) {
-      steeringForce.add(doFollowPath()).mul(weightFollowPath);
+      steeringForce.add(doFollowPath().mul(weightFollowPath));
     }
 
     steeringForce.truncate(vehicle.getMaxForce());

@@ -33,13 +33,13 @@ import com.tenio.examples.example4.world.World;
  */
 public final class TestMovementMechanism {
 
-  public static void main(String[] args) throws Exception {
-    // Create a world
-    var world = new World(Example4Constant.DESIGN_WIDTH, Example4Constant.DESIGN_HEIGHT);
-    // Enable debugger window
-    world.debug("[TenIO] Server Debugger : Movement Simulation");
-    var heartBeatManager = new HeartBeatManagerImpl();
-    heartBeatManager.initialize(1);
-    heartBeatManager.create("world", world);
-  }
+    public static void main(String[] args) throws Exception {
+        // Create a world
+        var world = new World(Example4Constant.DESIGN_WIDTH, Example4Constant.DESIGN_HEIGHT);
+        // Enable debugger window
+        world.debug("[TenIO] Server Debugger : Movement Simulation");
+        var heartBeatManager = new HeartBeatManagerImpl();
+        heartBeatManager.initialize(1);
+        heartBeatManager.create("world", world);
+    }
 }
