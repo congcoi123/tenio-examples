@@ -36,16 +36,16 @@ public final class Wall implements Renderable {
 
   private float vax;
   private float vay;
-  private Vector2 vectorA;
+  private final Vector2 vectorA = Vector2.newInstance();
   private float vbx;
   private float vby;
-  private Vector2 vectorB;
+  private final Vector2 vectorB = Vector2.newInstance();
   private float vnx;
   private float vny;
-  private Vector2 vectorN;
+  private final Vector2 vectorN = Vector2.newInstance();
   private float vcx;
   private float vcy;
-  private Vector2 vectorC;
+  private final Vector2 vectorC = Vector2.newInstance();
 
   private boolean renderNormal = false;
 
@@ -61,12 +61,8 @@ public final class Wall implements Renderable {
   }
 
   public Wall(float aX, float aY, float bX, float bY, float nX, float nY) {
-    vax = aX;
-    vay = aY;
-    vbx = bX;
-    vby = bY;
-    vnx = nX;
-    vny = nY;
+    this(aX, aY, bX, bY);
+    setNormal(nX, nY);
   }
 
   private void calculateNormal() {

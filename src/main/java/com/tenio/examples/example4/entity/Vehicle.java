@@ -71,7 +71,7 @@ public final class Vehicle extends MoveableEntity implements Renderable {
   public Vehicle(World world, Vector2 position, float rotation, Vector2 velocity, float mass,
                  float maxForce,
                  float maxSpeed, float maxTurnRate, float scale) {
-    super(position, scale, velocity, maxSpeed,
+    super(position, 1, velocity, maxSpeed,
         Vector2.valueOf((float) Math.sin(rotation), (float) -Math.cos(rotation)), mass,
         Vector2.valueOf(scale, scale), maxTurnRate, maxForce);
 
@@ -175,7 +175,7 @@ public final class Vehicle extends MoveableEntity implements Renderable {
 
     // keep a record of its old position so we can update its cell later
     // in this method
-    var oldPos = getPosition();
+    var oldPos = getPosition().clone();
 
     // calculate the combined force from each steering behavior in the
     // vehicle's list
@@ -183,7 +183,7 @@ public final class Vehicle extends MoveableEntity implements Renderable {
     // Vector2 steeringForce = new Vector2(1, 1);
 
     // Acceleration = Force/Mass
-    var acceleration = steeringForce.div(getMass());
+    var acceleration = steeringForce.clone().div(getMass());
 
     // update velocity
     var velocity = acceleration.mul(delta).add(getVelocity());
@@ -206,10 +206,8 @@ public final class Vehicle extends MoveableEntity implements Renderable {
         Transformation.wrapAround(getPosition(), world.getClientX(), world.getClientY());
     setPosition(around);
 
-    // update the vehicle's current cell if space partitioning is turned on
-    if (getBehavior().isSpacePartitioning()) {
-      getWorld().getCellSpace().updateEntity(this, oldPos);
-    }
+    // Keep the shared index current for other vehicles and the debugger.
+    world.getCellSpace().updateEntity(this, oldPos);
 
     if (isSmoothing()) {
       setSmoothedHeading(headingSmoother.update(getHeading()));
