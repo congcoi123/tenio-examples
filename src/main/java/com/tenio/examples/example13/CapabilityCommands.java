@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -49,7 +49,7 @@ public final class CapabilityCommands {
             value = CapabilityProtocol.READY,
             name = "Ready",
             execution = ExecutionMode.ROOM,
-            mailboxCapacity = 64,
+
             requestsPerSecond = 2,
             burst = 4)
     public static final class Ready extends AbstractClientCommandHandler<Player, ZeroMap> {
@@ -126,7 +126,7 @@ public final class CapabilityCommands {
     @ClientCommand(
             value = CapabilityProtocol.STATE,
             name = "Read state",
-            execution = ExecutionMode.SESSION)
+            execution = ExecutionMode.PLAYER)
     public static final class State extends AbstractClientCommandHandler<Player, ZeroMap> {
         @Autowired
         private CapabilityFeatures features;

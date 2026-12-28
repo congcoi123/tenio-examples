@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -33,6 +33,7 @@ import com.tenio.core.entity.Player;
 import com.tenio.core.entity.define.mode.PlayerLeaveRoomMode;
 import com.tenio.core.entity.discovery.RoomDirectory;
 import com.tenio.core.entity.replication.ReplicatedState;
+import com.tenio.core.network.entity.outbound.packet.DeliveryRoute;
 import com.tenio.core.network.entity.outbound.packet.DeliveryOptions;
 
 import java.time.Duration;
@@ -79,7 +80,7 @@ public final class ShowcaseCommands {
     /**
      * Returns an application echo through the requested supported transport.
      */
-    @ClientCommand(value = 1, name = "Echo", execution = ExecutionMode.SESSION)
+    @ClientCommand(value = 1, name = "Echo", execution = ExecutionMode.PLAYER)
     public static final class Echo extends Command {
 
         /**
@@ -98,7 +99,7 @@ public final class ShowcaseCommands {
             if (data.containsKey("udp") && data.getBoolean("udp")) {
                 response().setContent(ShowcaseWire.response(payload, player))
                         .setRecipientPlayer(player)
-                        .onlyUdp()
+                        .route(DeliveryRoute.DATAGRAM_ONLY)
                         .write();
             } else {
                 send(player, payload);
@@ -109,7 +110,7 @@ public final class ShowcaseCommands {
     /**
      * Creates and publishes a discoverable demonstration room.
      */
-    @ClientCommand(value = 2, name = "Create room", execution = ExecutionMode.SESSION)
+    @ClientCommand(value = 2, name = "Create room", execution = ExecutionMode.PLAYER)
     public static final class Create extends Command {
 
         /**
@@ -132,7 +133,7 @@ public final class ShowcaseCommands {
     /**
      * Joins an existing demonstration room.
      */
-    @ClientCommand(value = 3, name = "Join room", execution = ExecutionMode.SESSION)
+    @ClientCommand(value = 3, name = "Join room", execution = ExecutionMode.PLAYER)
     public static final class Join extends Command {
 
         /**
@@ -262,7 +263,7 @@ public final class ShowcaseCommands {
     /**
      * Returns the caller-visible replicated state snapshot.
      */
-    @ClientCommand(value = 7, name = "Read state", execution = ExecutionMode.SESSION)
+    @ClientCommand(value = 7, name = "Read state", execution = ExecutionMode.PLAYER)
     public static final class State extends Command {
 
         /**
@@ -312,7 +313,7 @@ public final class ShowcaseCommands {
     /**
      * Removes the caller from the current room.
      */
-    @ClientCommand(value = 9, name = "Leave room", execution = ExecutionMode.SESSION)
+    @ClientCommand(value = 9, name = "Leave room", execution = ExecutionMode.PLAYER)
     public static final class Leave extends Command {
 
         /**
@@ -335,7 +336,7 @@ public final class ShowcaseCommands {
     /**
      * Broadcasts to the demonstration channel.
      */
-    @ClientCommand(value = 10, name = "Channel chat", execution = ExecutionMode.SESSION)
+    @ClientCommand(value = 10, name = "Channel chat", execution = ExecutionMode.PLAYER)
     public static final class ChannelChat extends Command {
 
         /**
@@ -399,7 +400,7 @@ public final class ShowcaseCommands {
             if (data.containsKey("udp") && data.getBoolean("udp")) {
                 response().setContent(ShowcaseWire.response(payload, player))
                         .setRecipientPlayer(player)
-                        .onlyUdp()
+                        .route(DeliveryRoute.DATAGRAM_ONLY)
                         .write();
             } else {
                 send(player, payload);

@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,12 +28,12 @@ import com.tenio.common.data.zero.ZeroMap;
 import com.tenio.core.bootstrap.annotation.Autowired;
 import com.tenio.core.bootstrap.annotation.EventHandler;
 import com.tenio.core.entity.Player;
-import com.tenio.core.entity.define.result.ConnectionEstablishedResult;
+import com.tenio.core.entity.define.result.ConnectionAdmission;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
 import com.tenio.core.handler.event.EventReceivedMessageFromPlayer;
-import com.tenio.core.network.entity.session.Session;
+import com.tenio.core.network.entity.connection.Connection;
 import com.tenio.examples.server.SharedEventKey;
 
 @EventHandler
@@ -45,10 +45,13 @@ public final class ProfileLoginHandler extends AbstractHandler
     private ProfileServices services;
 
     @Override
-    public void onConnectionEstablishedResult(Session session, ZeroMap message, ConnectionEstablishedResult result) {
-        if (result == ConnectionEstablishedResult.SUCCESS) {
-            api().login(message.getString(SharedEventKey.KEY_PLAYER_LOGIN), session);
+    public void onConnectionEstablishedResult(ConnectionAdmission<ZeroMap> admission) {
+        if (admission.isRefused() || admission.message().isEmpty()) {
+            return;
         }
+        Connection connection = admission.connection().orElseThrow();
+        ZeroMap message = admission.message().orElseThrow();
+        api().login(message.getString(SharedEventKey.KEY_PLAYER_LOGIN), connection);
     }
 
     @Override

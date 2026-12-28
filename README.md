@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/congcoi123/tenio"><img src="https://img.shields.io/badge/Java-21%2B-ED8B00?style=flat&logo=openjdk&logoColor=white" alt="Java 21 or newer"></a>
-  <a href="https://central.sonatype.com/artifact/io.github.congcoi123/tenio-core"><img src="https://img.shields.io/maven-central/v/io.github.congcoi123/tenio-core?style=flat&label=tenio-core" alt="tenio-core on Maven Central"></a>
+  <a href="https://central.sonatype.com/artifact/io.github.congcoi123/tenio-runtime"><img src="https://img.shields.io/maven-central/v/io.github.congcoi123/tenio-runtime?style=flat&label=tenio-runtime" alt="tenio-runtime on Maven Central"></a>
   <a href="https://central.sonatype.com/artifact/io.github.congcoi123/tenio-engine"><img src="https://img.shields.io/maven-central/v/io.github.congcoi123/tenio-engine?style=flat&label=tenio-engine" alt="tenio-engine on Maven Central"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" alt="MIT license"></a>
 </p>
@@ -32,7 +32,7 @@
   <a href="https://github.com/congcoi123/tenio-examples#readme">Examples</a>
 </p>
 
-TenIO Examples `1.3.0` uses Java 21, `tenio-core:1.3.0`, and `tenio-engine:1.1.0`.
+TenIO Examples `2.0.0` uses Java 21, `tenio-runtime:2.0.0`, and `tenio-engine:1.1.0`.
 
 ## Build and run
 
@@ -48,20 +48,20 @@ When building against a local TenIO Core checkout, install Core first from the C
 mvn -Dgpg.skip=true install
 ```
 
-The assembly defaults to example1's login server. Run it from the examples directory:
+Provider service descriptors are merged into the executable package so named Stream, Message, Datagram and HTTP providers can be discovered together. The executable package defaults to example1's login server. Run it from the examples directory:
 
 ```sh
-java -jar target/tenio-examples-1.3.0-jar-with-dependencies.jar configuration.example1.xml
+java -jar target/tenio-examples-2.0.0-jar-with-dependencies.jar configuration.example1.xml
 ```
 
 For another entry point, use the assembled JAR as the classpath:
 
 ```sh
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example3.TestServerAccessDatagramChannel configuration.example3.xml
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example3.TestClientAccessDatagramChannel
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example3.TestServerAccessDatagramChannel configuration.example3.xml
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example3.TestClientAccessDatagramChannel
 ```
 
-Start each server before its client. Each example uses its own package as its component scan root. Start separate examples in separate JVMs; the server runtime still contains global services. TCP uses port 8032 unless its configuration says otherwise. Clients currently target localhost; the shared transports also accept explicit remote hosts.
+Every XML selects schema version 2. A named `game` Stream listener uses the NIO TCP provider; a named `motion` Datagram listener declares `depends-on="game"`; a named `web` Message listener selects the WebSocket provider. HTTP belongs under `Services`. Only listeners required by each example are declared. Start each server before its client. Each server has an explicit package scope for component discovery. Example 1 keeps the runnable entry point separate from its server component package. Start separate examples in separate JVMs; the server runtime still contains global services. TCP uses port 8032 unless its configuration says otherwise. Clients currently target localhost; the shared transports also accept explicit remote hosts.
 
 ## Simple server with configuration overrides
 
@@ -70,7 +70,7 @@ Example 0 echoes ZeroMap and MessagePack messages and shows the effective server
 Build the examples, then run this from the repository root:
 
 ```sh
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example0.TestSimpleServer "--server-name=Override Demo" --server-address=127.0.0.1 --socket.tcp.port=8039 "--extension.greeting=Hello from the command line"
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example0.TestSimpleServer "--server-name=Override Demo" --server-address=127.0.0.1 --transport.game.port=8039 "--extension.greeting=Hello from the command line"
 ```
 
 The bundled XML supplies the baseline. The arguments change the server name and listen port and add a greeting that the XML does not declare. Look for:
@@ -82,7 +82,7 @@ The bundled XML supplies the baseline. The arguments change the server name and 
 Open another terminal and connect the client to the new port:
 
 ```sh
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example0.TestSimpleClient 8039
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example0.TestSimpleClient 8039
 ```
 
 The client receives `Hello from the command line: <player>` on login. In IntelliJ, use the same server options under **Program arguments** and set the client's program argument to `8039`. Omit the client argument to connect on the default port, `8032`. To select an external XML file for the server, add a leading XML path or a `--config=path/to/server.xml` option.
@@ -94,7 +94,7 @@ The client receives `Hello from the command line: <player>` on login. In Intelli
 | Package | Demonstrates | Configuration |
 | --- | --- | --- |
 | example0 | Minimal server and mixed ZeroMap/MsgPack echoes | Embedded default; accepts an XML path and program overrides |
-| example1 | Login, request policy, custom codec extension points | configuration.example1.xml |
+| example1 | Login, custom codec extension points | configuration.example1.xml |
 | example2 | Finite state machine and message dispatch | No network server |
 | example3 | TCP login, UDP registration, convey ID, ZeroMap echo | configuration.example3.xml |
 | example4 | Movement simulation, steering, UDP statistics | configuration.example4.xml |
@@ -119,8 +119,8 @@ Example6 defaults to 100 clients. Use `-Dtenio.clients=10000` before the main cl
 Start the server, then run the client in another terminal:
 
 ```sh
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example7.TestServerWebsocket configuration.example7.xml
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example7.TestServerWebsocket configuration.example7.xml
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket
 ```
 
 `TestClientWebsocket` uses the JDK `java.net.http.WebSocket` transport and TenIO Common MessagePack
@@ -135,7 +135,7 @@ The room accepts two participants. Run clients with distinct names when testing 
 An optional URI and player name can be passed after the main class:
 
 ```sh
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket ws://localhost:8033/websocket Alice
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket ws://localhost:8033/websocket Alice
 ```
 
 The configuration binds to `127.0.0.1` and disables TenIO packet compression for this plain
@@ -162,7 +162,7 @@ existing event handlers. ZeroMap commands use short `op=1`
 and string `name` to create a room, or short `op=2` and string `chat` to send a
 message to the current room. Room creation is limited to 1 request per second with a
 burst of 2, and chat to 2 per second with a burst of 4, per player. Enter `limits` to
-see accepted and rejected requests. TenIO also applies its normal session queue policies.
+see accepted and rejected requests. TenIO also applies its normal bounded Player and Room command mailboxes.
 
 Remove `monitor` from the example profile to run without the window and system
 commands. With `history` still present, TenIO writes a TSV file under `logs/history/`.
@@ -173,13 +173,13 @@ See the TenIO Core README for the full profile reference.
 Run the same server with different XML files:
 
 ```sh
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example12.TestServerProfiles configuration.example12.development.xml
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example12.TestServerProfiles configuration.example12.development.xml
 ```
 
 In another terminal:
 
 ```sh
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example12.TestClientProfiles
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example12.TestClientProfiles
 ```
 
 Stop the server, then repeat with another configuration:
@@ -216,21 +216,21 @@ Build the examples from the repository root and start the server:
 
 ```sh
 mvn clean verify
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example13.TestServerCapabilities configuration.example13.xml
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example13.TestServerCapabilities configuration.example13.xml
 ```
 
 In a second terminal, run the finite walkthrough client:
 
 ```sh
-java -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example13.TestClientCapabilities
+java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example13.TestClientCapabilities
 ```
 
 | Framework feature | Example implementation | What to observe |
 | --- | --- | --- |
-| Ordered, bounded commands | `CapabilityCommands.Ready` uses `ROOM`, mailbox 64, 2 requests/second, burst 4. `State` uses `SESSION`; `Delivery` uses `CONCURRENT`; `Rooms` keeps default `INLINE`. | All command envelopes use short `op`. Startup shows `COMMAND` routing and registered names. The cached startup flag avoids registry checks in event mode. Missing, malformed and unknown codes never become player-message events. |
+| Ordered, bounded commands | `CapabilityCommands.Ready` uses `ROOM`, shared room mailbox capacity 64 (XML), 2 requests/second, burst 4. `State` uses `PLAYER`; `Delivery` uses `CONCURRENT`; `Rooms` keeps default `INLINE`. | All command envelopes use short `op`. Startup shows `COMMAND` routing and registered names. The cached startup flag avoids registry checks in event mode. Missing, malformed and unknown codes never become player-message events. |
 | Authenticated recovery | `CapabilityRecovery`, player enrollment in the login handler, and the client's second TCP connection. | The client keeps a private token, reconnects with it, verifies rotation, and checks that room/player state survives. The policy uses default snapshot strategy and 30-second grace. Capture, mutation and response use the same room monitor. |
 | Response delivery | `CapabilityCommands.Delivery` sends important, replaceable (`demo-position`, two-second TTL) and best-effort responses. | The client verifies all three when the queue is healthy. Under backlog, only queued/unclaimed replaceable updates may be superseded; best-effort messages may be dropped. This does not acknowledge delivery. |
-| Performance history | The XML includes `performance`; `monitor` opens the local Performance tab on a graphical desktop. | Wait at least five seconds for samples under `logs/performance/`. Use `performance 5` in the monitor to load five minutes. Headless tests verify file export; no desktop is required. |
+| Performance history | The XML includes `performance`; `monitor` opens the local Performance tab on a graphical desktop. | Wait at least five seconds for samples under `logs/performance/`. Use `performance 5` in the monitor to load five minutes. Performance history is exported to files even in headless mode. |
 | Public room discovery | `CapabilityFeatures` explicitly publishes one `demo` room; `Rooms` subscribes before taking a bounded page, acknowledges its revision and closes its subscription. | The client receives one public summary with room ID, name, free slots and state. Internal properties/passwords are not published. For a continuing lobby, retain the subscription, poll changes and requery on `RESET`. |
 | Typed replicated state | Room `ready` is server-writable and room-visible; player `ready` is owner-visible and client-writable. The ready handler snapshots/polls a scoped subscription. | The client updates at the current revision, sees a delta, retries a stale revision and verifies rejection without changing state, then checks the recovery snapshot. |
 
@@ -255,25 +255,20 @@ for overrides, fallback methods, queue thresholds, recovery bounds and room stra
 This is a **localhost teaching example**: the login identity is not authenticated and the TCP
 transport is not encrypted. Use authenticated login and an encrypted connection before deploying
 recovery tokens remotely. The client never prints the token. State and directory envelopes are
-application-defined; TenIO does not automatically broadcast them. Delivery options currently
-apply to the core outbound queue, not direct Netty WebSocket writes. The walkthrough does not
+application-defined; TenIO does not automatically broadcast them. Delivery routes select reliable or Datagram capability; queue ownership and backpressure remain provider-independent. The walkthrough does not
 simulate congestion or replay gaps; core regression tests cover those behaviors.
 
-`mvn clean verify` includes an isolated, headless server subprocess and the real TCP client,
-including invalid command envelopes, state conflicts, recovery, performance-file creation and
-startup warnings when both receive handler styles are registered.
-The test uses TCP port 8032; stop other example servers before running it. The subprocess keeps
-its logs in the test temporary directory and is stopped even if assertions fail.
+Run the finite `TestClientCapabilities` walkthrough against that server to verify invalid command envelopes, state conflicts and recovery. Stop the server after the client exits. The server exports performance samples when the performance profile is active.
 
 ## Example 14: Standalone Java Client SDK
 
-This server pairs with the [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) and its console/Swing tools. The server uses Java 21 and TenIO Core; the standalone SDK and its console/Swing tools run on Java 7+. The server has no dependency on the SDK.
+This server pairs with the [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) and its console/Swing tools. The server uses Java 21 and TenIO Core; the standalone SDK and its console/Swing tools run on Java 7+. Server-side handlers depend on the runtime; the SDK remains an independent client artifact.
 
 Build the examples, then run from this repository directory:
 
 ```sh
 mvn clean install
-java -Dlog4j.configurationFile=log4j2.sdk-showcase.xml -cp target/tenio-examples-1.3.0-jar-with-dependencies.jar com.tenio.examples.example14.TestServerSdkShowcase configuration.example14.xml
+java -Dlog4j.configurationFile=log4j2.sdk-showcase.xml -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example14.TestServerSdkShowcase configuration.example14.xml
 ```
 
 The dedicated INFO configuration avoids logging authentication payloads. Defaults are TCP 8032, UDP 20004, WebSocket 8033 (`/websocket`) and HTTP 9999 (`/ping`), bound to localhost. The selected server profiles enable metrics, local monitoring, history and performance archives. The monitor window is skipped on headless hosts.
@@ -288,12 +283,12 @@ mvn -f tools/pom.xml -Dgpg.skip=true clean install
 These source-build commands are only needed to build the tools locally; client applications can use the Maven Central dependency above directly.
 
 ```sh
-java -jar tools/target/tenio-client-tools-1.0.0-jar-with-dependencies.jar --showcase tcp://localhost:8032 http://localhost:9999/ping zero
-java -jar tools/target/tenio-client-tools-1.0.0-jar-with-dependencies.jar --showcase tcp://localhost:8032 http://localhost:9999/ping msgpack
-java -jar tools/target/tenio-client-tools-1.0.0-jar-with-dependencies.jar --showcase ws://localhost:8033/websocket http://localhost:9999/ping zero
+java -jar tools/target/tenio-client-tools-1.0.1-jar-with-dependencies.jar --showcase tcp://localhost:8032 http://localhost:9999/ping zero
+java -jar tools/target/tenio-client-tools-1.0.1-jar-with-dependencies.jar --showcase tcp://localhost:8032 http://localhost:9999/ping msgpack
+java -jar tools/target/tenio-client-tools-1.0.1-jar-with-dependencies.jar --showcase ws://localhost:8033/websocket http://localhost:9999/ping zero
 ```
 
-The walkthrough registers listeners explicitly and checks two-player login, create/join/leave, room/channel chat, rate-limit counters, room discovery, ready-state revisions/conflicts, delivery options, scheduler samples, HTTP and token-rotating recovery. TCP runs also check UDP-only echo and fresh UDP registration after recovery. Current Core associates UDP with TCP sessions, so WS runs use the stream features.
+The walkthrough registers listeners explicitly and checks two-player login, create/join/leave, room/channel chat, rate-limit counters, room discovery, ready-state revisions/conflicts, delivery options, scheduler samples, HTTP and token-rotating recovery. TCP runs also check UDP-only echo and fresh UDP registration after recovery. The motion Datagram companion depends on the named game Stream listener; WebSocket clients exercise the Message path without that companion.
 
 | Operation | Meaning | Example fields after `command <code>` |
 | --- | --- | --- |
@@ -312,12 +307,12 @@ The walkthrough registers listeners explicitly and checks two-player login, crea
 
 Run the SDK launcher without arguments for its native-style Swing window, or with `--console` for a terminal. Start with `connect tcp://localhost:8032 zero`, then `login Alice`. `help`, `stats` and `clear` are local SDK tool commands; they are separate from server administrator commands. The finite walkthrough handles credentials, heartbeat and recovery programmatically. Generic debug tools intentionally do not assume those application payloads.
 
-Stream heartbeat runs every 5 seconds after login; registered UDP keepalive runs every 10 seconds. Main TCP read timeout is 30 seconds, scanned by the framework maintenance scheduler. UDP traffic does not keep the primary TCP connection alive. The server's `TickJob` uses `@Scheduled` and creates no executor itself.
+Stream heartbeat runs every 5 seconds after login; registered UDP keepalive runs every 10 seconds. Primary reliable connection receive timeout is 30 seconds, scanned by the framework maintenance scheduler. Datagram traffic does not refresh the primary reliable connection receive timeout. The server's `TickJob` uses `@Scheduled` and creates no executor itself.
 
 This example uses local demonstration names, not account authentication. The command codes and payloads illustrate an application protocol; they are not reserved SDK operations.
 
 WebSocket walkthroughs also send a request larger than 64 KiB to exercise SDK fragmentation.
-The SDK keeps its own 1.0.0 artifact version and requires no server library at runtime.
+The SDK keeps its own 1.0.1 artifact version and requires no server library at runtime.
 
 ## Framework integration examples
 
@@ -342,11 +337,11 @@ mvn -f integrations/spring-boot/pom.xml -Dgpg.skip=true install
 
 TCP sends are synchronous and serialized. Listener callbacks run on the reader and must remain short; the simple echo examples schedule delayed sends instead of sleeping in callbacks. Closing a transport stops its reader; close owned timers and UDP together when TCP disconnects. UDP decodes only the received byte range and filters unrelated senders in peer-specific mode.
 
-The sample compression/encryption classes are **pass-through teaching placeholders**. They neither compress nor protect data and must match the server's configured codecs. UDP registration by player name demonstrates the flow; a deployed application needs authenticated registration. Configure TCP main-connection expiry only alongside a suitable application heartbeat. UDP activity cannot keep TCP alive.
+The sample compression/encryption classes are **pass-through teaching placeholders**. They neither compress nor protect data and must match the server's configured codecs. UDP registration by player name demonstrates the flow; a deployed application needs authenticated registration. Configure primary reliable connection receive expiry only alongside a suitable application heartbeat. Datagram activity cannot refresh the primary reliable connection receive timeout.
 
 ## Java Client SDK
 
-Use the official [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) to connect Java applications to TenIO servers. SDK **1.0.0** supports Java **7+**, manually registered event listeners, TCP/TLS, WebSocket, UDP and Zero/MessagePack payloads. It integrates with console applications, Swing, LibGDX and other Java frameworks. Server-side Core requires Java **21+**.
+Use the official [TenIO Java Client SDK](https://github.com/congcoi123/tenio-java-client-sdk) to connect Java applications to TenIO servers. SDK **1.0.1** supports Java **7+**, manually registered event listeners, TCP/TLS, WebSocket, UDP and Zero/MessagePack payloads. It integrates with console applications, Swing, LibGDX and other Java frameworks. Server-side Core requires Java **21+**.
 
 Add the SDK dependency to your **client application's** `pom.xml`:
 
@@ -354,11 +349,11 @@ Add the SDK dependency to your **client application's** `pom.xml`:
 <dependency>
     <groupId>io.github.congcoi123</groupId>
     <artifactId>tenio-client</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
 </dependency>
 ```
 
-Maven downloads it from [Maven Central](https://central.sonatype.com/artifact/io.github.congcoi123/tenio-client/1.0.0); no custom repository or local SDK build is required. The client does not need Core or Engine as runtime dependencies.
+Resolve the SDK from [Maven Central](https://central.sonatype.com/artifact/io.github.congcoi123/tenio-client/1.0.1) when published, or install the matching SDK checkout locally before building. The client does not need Core or Engine as runtime dependencies.
 
 See [Example 14](#example-14-standalone-java-client-sdk) for the matching showcase server and SDK tools walkthrough, or [TenIO Draw](https://github.com/tengames/tenio-draw) for a complete collaborative drawing application.
 

@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -24,16 +24,15 @@ THE SOFTWARE.
 
 package com.tenio.examples.example1;
 
-import com.tenio.core.bootstrap.annotation.Bootstrap;
 import com.tenio.core.ApplicationLauncher;
+import com.tenio.examples.example1.server.LoginApplication;
 
 /**
- * This class shows how a server handle messages that came from a client with DI.
+ * Starts the login server with its dedicated component scan root.
  */
-@Bootstrap
 public final class TestServerLogin {
 
   public static void main(String[] params) {
-    ApplicationLauncher.run(TestServerLogin.class, params);
+    ApplicationLauncher.run(LoginApplication.class, params);
   }
 }

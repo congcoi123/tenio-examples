@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,26 +22,22 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-package com.tenio.examples.example1.handler;
+package com.tenio.examples.example1.server.configuration.codec;
 
-import com.tenio.common.data.msgpack.element.MsgPackMap;
-import com.tenio.core.bootstrap.annotation.EventHandler;
-import com.tenio.core.entity.Player;
-import com.tenio.core.handler.AbstractHandler;
-import com.tenio.core.handler.event.EventReceivedMessageFromPlayer;
-import com.tenio.examples.server.SharedEventKey;
+import com.tenio.core.bootstrap.annotation.Component;
+import com.tenio.core.exception.PacketCompressorException;
+import com.tenio.core.network.codec.compression.BinaryPacketCompressor;
 
-@EventHandler
-public final class ReceivedMessageFromPlayerHandler extends AbstractHandler
-    implements EventReceivedMessageFromPlayer<Player, MsgPackMap> {
+@Component
+public final class CustomBinaryPacketCompressor implements BinaryPacketCompressor {
 
   @Override
-  public void onReceivedMessageFromPlayer(Player player, MsgPackMap message) {
-    var parcel =
-        msgmap().putString(SharedEventKey.KEY_CLIENT_SERVER_ECHO, String.format("Echo(%s): %s",
-            player.getIdentity(),
-            message.getString(SharedEventKey.KEY_CLIENT_SERVER_ECHO)));
+  public byte[] compress(byte[] binaries) throws PacketCompressorException {
+    return binaries;
+  }
 
-    response().setContent(parcel).setRecipientPlayer(player).write();
+  @Override
+  public byte[] uncompress(byte[] binaries) throws PacketCompressorException {
+    return binaries;
   }
 }

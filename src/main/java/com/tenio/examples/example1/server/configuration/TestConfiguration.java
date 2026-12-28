@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,22 +22,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-package com.tenio.examples.example1.configuration.codec;
+package com.tenio.examples.example1.server.configuration;
 
-import com.tenio.core.bootstrap.annotation.Component;
-import com.tenio.core.exception.PacketEncryptorException;
-import com.tenio.core.network.codec.encryption.BinaryPacketEncryptor;
+import com.tenio.core.bootstrap.annotation.Setting;
+import com.tenio.examples.server.AbstractExampleConfiguration;
 
-@Component
-public final class CustomBinaryPacketEncryptor implements BinaryPacketEncryptor {
-
-  @Override
-  public byte[] encrypt(byte[] binaries) throws PacketEncryptorException {
-    return binaries;
-  }
-
-  @Override
-  public byte[] decrypt(byte[] binaries) throws PacketEncryptorException {
-    return binaries;
-  }
+/** Example-local scan entry using the shared extension configuration parser. */
+@Setting
+public final class TestConfiguration extends AbstractExampleConfiguration {
 }

@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,14 +34,13 @@ import com.tenio.core.bootstrap.annotation.Setting;
 import com.tenio.core.configuration.CoreConfiguration;
 import com.tenio.core.configuration.define.CoreConfigurationType;
 import com.tenio.core.entity.Player;
-import com.tenio.core.entity.define.result.ConnectionEstablishedResult;
+import com.tenio.core.entity.define.result.ConnectionAdmission;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
 import com.tenio.core.handler.event.EventReceivedMessageFromPlayer;
 import com.tenio.core.handler.event.EventServerInitialization;
-import com.tenio.core.network.configuration.SocketConfiguration;
-import com.tenio.core.network.entity.session.Session;
+import com.tenio.core.network.entity.connection.Connection;
 import com.tenio.examples.server.SharedEventKey;
 import java.util.Map;
 
@@ -68,17 +67,20 @@ public final class TestSimpleServer extends AbstractHandler implements EventConn
 
   @Override
   public void onServerInitialization(String serverName) {
-    var tcp = (SocketConfiguration) configuration().get(CoreConfigurationType.NETWORK_TCP);
+    var tcp = ((CoreConfiguration) configuration()).configuredStreams().get("game");
     var address = configuration().getString(CoreConfigurationType.SERVER_ADDRESS);
-    var endpoint = tcp == null ? "disabled" : address + ":" + tcp.port();
+    var endpoint = tcp == null ? "disabled" : address + ":" + tcp.config().port();
     info("SIMPLE SERVER", serverName + " | TCP " + endpoint + " | " + greeting());
   }
 
   @Override
-  public void onConnectionEstablishedResult(Session session, ZeroMap message, ConnectionEstablishedResult result) {
-    if (result == ConnectionEstablishedResult.SUCCESS) {
-      api().login(message.getString(SharedEventKey.KEY_PLAYER_LOGIN), session);
+  public void onConnectionEstablishedResult(ConnectionAdmission<ZeroMap> admission) {
+    if (admission.isRefused() || admission.message().isEmpty()) {
+      return;
     }
+    Connection connection = admission.connection().orElseThrow();
+    ZeroMap message = admission.message().orElseThrow();
+    api().login(message.getString(SharedEventKey.KEY_PLAYER_LOGIN), connection);
   }
 
   @Override

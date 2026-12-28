@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,16 +22,27 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-package com.tenio.examples.example1.configuration.policy;
+package com.tenio.examples.example1.server.handler;
 
-import com.tenio.core.bootstrap.annotation.Component;
-import com.tenio.core.network.entity.inbound.Request;
-import com.tenio.core.network.entity.inbound.policy.RequestPolicy;
+import com.tenio.common.data.msgpack.element.MsgPackMap;
+import com.tenio.core.bootstrap.annotation.EventHandler;
+import com.tenio.core.entity.define.result.ConnectionAdmission;
+import com.tenio.core.handler.AbstractHandler;
+import com.tenio.core.handler.event.EventConnectionEstablishedResult;
+import com.tenio.core.network.entity.connection.Connection;
+import com.tenio.examples.server.SharedEventKey;
 
-@Component
-public final class CustomRequestPolicy implements RequestPolicy {
+@EventHandler
+public final class ConnectionEstablishedHandler extends AbstractHandler
+    implements EventConnectionEstablishedResult<MsgPackMap> {
 
   @Override
-  public void applyPolicy(Request request) {
+  public void onConnectionEstablishedResult(ConnectionAdmission<MsgPackMap> admission) {
+    if (admission.isRefused() || admission.message().isEmpty()) {
+      return;
+    }
+    Connection connection = admission.connection().orElseThrow();
+    MsgPackMap message = admission.message().orElseThrow();
+    api().login(message.getString(SharedEventKey.KEY_PLAYER_LOGIN), connection);
   }
 }

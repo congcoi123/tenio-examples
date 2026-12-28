@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,7 +31,7 @@ import com.tenio.core.bootstrap.annotation.Autowired;
 import com.tenio.core.bootstrap.annotation.Component;
 import com.tenio.core.entity.Player;
 import com.tenio.core.handler.AbstractHandler;
-import com.tenio.core.network.entity.session.Session;
+import com.tenio.core.network.entity.connection.Connection;
 import com.tenio.core.recovery.RecoveryManager;
 import com.tenio.core.recovery.RecoveryPolicy;
 
@@ -55,7 +55,7 @@ public final class ShowcaseRecovery extends AbstractHandler implements RecoveryP
     /**
      * {@inheritDoc}
      */
-    public Credentials credentials(Session session, DataCollection message) {
+    public Credentials credentials(Connection connection, DataCollection message) {
         var request = ShowcaseWire.request(message);
         if (!request.containsKey("resume-token")) {
             return null;
@@ -77,25 +77,25 @@ public final class ShowcaseRecovery extends AbstractHandler implements RecoveryP
     /**
      * {@inheritDoc}
      */
-    public void recover(Player player, Session session, Supplier<RecoveryManager.Result> capture) {
+    public void recover(Player player, Connection connection, Supplier<RecoveryManager.Result> capture) {
         synchronized (world.getMutationMonitor()) {
-            resumed(player, session, capture.get());
+            resumed(player, connection, capture.get());
         }
     }
 
     /**
      * {@inheritDoc}
      */
-    public void resumed(Player player, Session session, RecoveryManager.Result result) {
+    public void resumed(Player player, Connection connection, RecoveryManager.Result result) {
         var snapshot = (ZeroMap) DataUtility.binariesToCollection(result.snapshot().type(), result.snapshot().bytes());
         var responseData = map().putString("kind", "resumed")
                         .putString("resume-token", result.token())
                         .putLong("sequence", result.sequence())
                         .putString("udp-token", world.rotateUdpToken(player))
-                        .putInteger("udp-port", api().getUdpPort())
+                        .putInteger("udp-port", api().getDatagramPort(connection).orElse(0))
                         .putZeroMap("snapshot", snapshot);
-        response().setContent(ShowcaseWire.response(responseData, player))
-                .setRecipientSession(session)
+        connectionResponse().setContent(ShowcaseWire.response(responseData, player))
+                .setRecipientConnection(connection)
                 .write();
     }
 }

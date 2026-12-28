@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -42,7 +42,7 @@ public class ZeroMapCommandPolicy implements ClientCommandPolicy {
         if (!(message instanceof ZeroMap request) || !request.containsKey(COMMAND_KEY)) {
             return null;
         }
-        // A wrong wire type throws and is rejected by core; it cannot reach the legacy event.
+        // A wrong wire type throws and is rejected by core; it cannot reach the player-message event.
         return new CommandRequest(request.getShort(COMMAND_KEY), request);
     }
 }

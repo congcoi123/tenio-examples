@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -32,11 +32,11 @@ import com.tenio.core.bootstrap.annotation.EventHandler;
 import com.tenio.core.command.client.AbstractClientCommandHandler;
 import com.tenio.core.command.client.ClientCommandPolicy;
 import com.tenio.core.entity.Player;
-import com.tenio.core.entity.define.result.ConnectionEstablishedResult;
+import com.tenio.core.entity.define.result.ConnectionAdmission;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
-import com.tenio.core.network.entity.session.Session;
+import com.tenio.core.network.entity.connection.Connection;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
@@ -85,13 +85,17 @@ public final class GreetingNetwork {
          * {@inheritDoc}
          */
         @Override
-        public void onConnectionEstablishedResult(Session session, DataCollection data,
-                                                  ConnectionEstablishedResult result) {
-            if (result == ConnectionEstablishedResult.SUCCESS && data instanceof ZeroMap request
+        public void onConnectionEstablishedResult(ConnectionAdmission<DataCollection> admission) {
+            if (admission.isRefused() || admission.message().isEmpty()) {
+                return;
+            }
+            Connection connection = admission.connection().orElseThrow();
+            DataCollection data = admission.message().orElseThrow();
+            if (data instanceof ZeroMap request
                     && request.containsKey("name")
                     && request.getZeroElement("name").getData() instanceof String name
                     && !name.isBlank() && name.length() <= MAX_NAME_LENGTH) {
-                api().login(name, session);
+                api().login(name, connection);
             }
         }
 

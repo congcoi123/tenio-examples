@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,12 +22,26 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-package com.tenio.examples.example1.configuration;
+package com.tenio.examples.example1.server.handler;
 
-import com.tenio.core.bootstrap.annotation.Setting;
-import com.tenio.examples.server.AbstractExampleConfiguration;
+import com.tenio.common.data.msgpack.element.MsgPackMap;
+import com.tenio.core.bootstrap.annotation.EventHandler;
+import com.tenio.core.entity.Player;
+import com.tenio.core.handler.AbstractHandler;
+import com.tenio.core.handler.event.EventReceivedMessageFromPlayer;
+import com.tenio.examples.server.SharedEventKey;
 
-/** Example-local scan entry using the shared extension configuration parser. */
-@Setting
-public final class TestConfiguration extends AbstractExampleConfiguration {
+@EventHandler
+public final class ReceivedMessageFromPlayerHandler extends AbstractHandler
+    implements EventReceivedMessageFromPlayer<Player, MsgPackMap> {
+
+  @Override
+  public void onReceivedMessageFromPlayer(Player player, MsgPackMap message) {
+    var parcel =
+        msgmap().putString(SharedEventKey.KEY_CLIENT_SERVER_ECHO, String.format("Echo(%s): %s",
+            player.getIdentity(),
+            message.getString(SharedEventKey.KEY_CLIENT_SERVER_ECHO)));
+
+    response().setContent(parcel).setRecipientPlayer(player).write();
+  }
 }

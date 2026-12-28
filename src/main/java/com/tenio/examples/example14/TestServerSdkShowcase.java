@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -36,13 +36,13 @@ import com.tenio.core.bootstrap.annotation.Setting;
 import com.tenio.core.command.client.ClientCommandPolicy;
 import com.tenio.core.entity.Player;
 import com.tenio.core.entity.define.result.AccessDatagramChannelResult;
-import com.tenio.core.entity.define.result.ConnectionEstablishedResult;
+import com.tenio.core.entity.define.result.ConnectionAdmission;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventAccessDatagramChannelRequestValidation;
 import com.tenio.core.handler.event.EventAccessDatagramChannelRequestValidationResult;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
-import com.tenio.core.network.entity.session.Session;
+import com.tenio.core.network.entity.connection.Connection;
 import com.tenio.examples.server.AbstractExampleConfiguration;
 
 import java.security.MessageDigest;
@@ -158,21 +158,23 @@ public final class TestServerSdkShowcase {
         /**
          * {@inheritDoc}
          */
-        public void onConnectionEstablishedResult(Session session, DataCollection message, ConnectionEstablishedResult result) {
-            if (result != ConnectionEstablishedResult.SUCCESS) {
+        public void onConnectionEstablishedResult(ConnectionAdmission<DataCollection> admission) {
+            if (admission.isRefused() || admission.message().isEmpty()) {
                 return;
             }
+            Connection connection = admission.connection().orElseThrow();
+            DataCollection message = admission.message().orElseThrow();
             var request = ShowcaseWire.request(message);
             String identity = request.getString("name");
             if (identity == null || identity.isBlank() || identity.length() > 64) {
                 throw new IllegalArgumentException("Invalid name");
             }
             // Local demonstration identity only; a deployed application must authenticate this handshake.
-            formats.put(session.getId(), message.getType());
+            formats.put(connection.getId(), message.getType());
             try {
-                api().login(identity, session);
+                api().login(identity, connection);
             } finally {
-                formats.remove(session.getId());
+                formats.remove(connection.getId());
             }
         }
 
@@ -181,7 +183,7 @@ public final class TestServerSdkShowcase {
          */
         public void onPlayerLogin(Player player) {
             synchronized (world.getMutationMonitor()) {
-                player.setProperty("sdk-format", formats.get(player.getSession().orElseThrow().getId()));
+                player.setProperty("sdk-format", formats.get(player.getConnection().orElseThrow().getId()));
                 String udpToken = world.rotateUdpToken(player);
                 world.enroll(player);
                 String recoveryToken = api().getRecoveryManager().issue(player);
@@ -189,7 +191,7 @@ public final class TestServerSdkShowcase {
                         .putString("kind", "welcome")
                         .putString("resume-token", recoveryToken)
                         .putString("udp-token", udpToken)
-                        .putInteger("udp-port", api().getUdpPort())
+                        .putInteger("udp-port", player.getConnection().map(connection -> api().getDatagramPort(connection).orElse(0)).orElse(0))
                         .putLong("sequence", 0);
                 response().setContent(ShowcaseWire.response(welcome, player))
                         .setRecipientPlayer(player)

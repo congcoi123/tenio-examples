@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,12 +28,14 @@ import com.tenio.core.bootstrap.annotation.AutowiredAcceptNull;
 import com.tenio.core.bootstrap.annotation.EventHandler;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventServerInitialization;
+import com.tenio.core.network.entity.outbound.packet.DeliveryRoute;
 import com.tenio.engine.heartbeat.HeartBeatManager;
 import com.tenio.examples.example4.constant.Example4Constant;
 import com.tenio.examples.example4.entity.Vehicle;
 import com.tenio.examples.example4.world.World;
 import com.tenio.examples.example4.world.WorldListener;
 import com.tenio.examples.server.SharedEventKey;
+import java.awt.GraphicsEnvironment;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,7 +48,9 @@ public final class ServerInitializedHandler extends AbstractHandler implements E
   @Override
   public void onServerInitialization(String serverName) {
     var world = new World(Example4Constant.DESIGN_WIDTH, Example4Constant.DESIGN_HEIGHT);
-    world.debug("[TenIO] Server Debugger : Stress Movement Simulation");
+    if (!GraphicsEnvironment.isHeadless()) {
+      world.debug("[TenIO] Server Debugger : Stress Movement Simulation");
+    }
     world.setListener(new WorldListener() {
 
       @Override
@@ -61,7 +65,7 @@ public final class ServerInitializedHandler extends AbstractHandler implements E
         array.add((int) vehicle.getRotation());
         parcel.putIntegerArray(SharedEventKey.KEY_PLAYER_GET_RESPONSE, array);
 
-        response().setRecipientPlayers(players).setContent(parcel).prioritizedUdp().write();
+        response().setRecipientPlayers(players).setContent(parcel).route(DeliveryRoute.PREFER_DATAGRAM).write();
       }
 
       @Override

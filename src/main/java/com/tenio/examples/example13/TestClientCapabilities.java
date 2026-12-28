@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -81,7 +81,7 @@ public final class TestClientCapabilities {
             connection.await("important");
             connection.await("position");
             connection.await("effect");
-            // Rejections must not break subsequent requests or accidentally invoke a legacy handler.
+            // Rejections must not break subsequent requests or accidentally invoke a player-message handler.
             connection.tcp.send(command((short) 999));
             connection.tcp.send(DataUtility.newZeroMap().putString("op", "wrong wire type"));
             connection.tcp.send(DataUtility.newZeroMap().putString("text", "missing command"));
@@ -101,7 +101,7 @@ public final class TestClientCapabilities {
                     "Recovery did not preserve authoritative state");
             resumed.tcp.send(command(CapabilityProtocol.STATE));
             require(resumed.await("state").getLong("revision") == revision,
-                    "Commands did not resume on the replacement session");
+                    "Commands did not resume on the replacement connection");
         }
     }
 

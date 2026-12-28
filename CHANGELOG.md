@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2.0.0 2026-12-28
+- Adopt the modular TenIO runtime and current public Player, Connection, admission, command execution and delivery contracts.
+- Configure named Stream, Datagram and Message listeners and named HTTP services.
+- Package executable examples with merged provider service descriptors.
+- Keep all four embedded framework examples aligned with the runtime release.
+
 ### 0.0.1 2021-10-15 Feature release
 **Initial release**
 - Login example  

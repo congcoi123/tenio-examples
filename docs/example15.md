@@ -8,7 +8,7 @@ Use Java 21. When building TenIO from source, follow the [local installation ste
 
 ```sh
 mvn clean package
-java -jar target/tenio-example15-1.3.0.jar
+java -jar target/tenio-example15-2.0.0.jar
 ```
 
 In IntelliJ, import `integrations/example15/pom.xml` and create an **Application** run configuration for `com.tenio.examples.example15.LeaderboardApplication` with JDK 21. In **Run → Edit Configurations**, set **Working directory** to the absolute path of `tenio-examples/integrations/example15`. Leave **Program arguments** empty to use the shipped defaults.
@@ -46,6 +46,6 @@ Spring creates the TenIO handlers and injects `ScoreService` through the command
 | Transactional service | Validates submissions, writes score entries and returns DTOs |
 | Spring Data JPA repository | Persists score entries and queries the top ten in H2 |
 
-Keep JPA behind application services when embedding TenIO in Spring. This also keeps transactions on the thread that calls the service. Here, `ExecutionMode.SESSION` serializes relevant commands for each connection and keeps JDBC calls off TenIO's inline processor. In a standalone TenIO application, the same boundary works with a JDBC-backed service supplied by the application's dependency injection.
+Keep JPA behind application services when embedding TenIO in Spring. This also keeps transactions on the thread that calls the service. Here, `ExecutionMode.PLAYER` serializes commands for each Player and keeps JDBC calls off TenIO's inline processor. In a standalone TenIO application, the same boundary works with a JDBC-backed service supplied by the application's dependency injection.
 
 Names and scores are client supplied for local demonstration. In a game, derive player identity from authentication and award points from server-validated match results.
