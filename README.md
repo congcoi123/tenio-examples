@@ -288,7 +288,7 @@ java -jar tools/target/tenio-client-tools-1.0.1-jar-with-dependencies.jar --show
 java -jar tools/target/tenio-client-tools-1.0.1-jar-with-dependencies.jar --showcase ws://localhost:8033/websocket http://localhost:9999/ping zero
 ```
 
-The walkthrough registers listeners explicitly and checks two-player login, create/join/leave, room/channel chat, rate-limit counters, room discovery, ready-state revisions/conflicts, delivery options, scheduler samples, HTTP and token-rotating recovery. TCP runs also check UDP-only echo and fresh UDP registration after recovery. The motion Datagram companion depends on the named game Stream listener; WebSocket clients exercise the Message path without that companion.
+The walkthrough registers listeners explicitly and checks two-player login, create/join/leave, room/channel chat, rate-limit counters, room discovery, ready-state revisions/conflicts, delivery options, scheduler samples, HTTP and token-rotating recovery. Native TCP and WebSocket runs both check UDP-only echo and fresh UDP registration after same- or cross-transport recovery. The motion Datagram companion depends on either the named game Stream listener or web Message listener. Browser clients cannot open raw UDP sockets and use the reliable connection alone. Run `python verification/check-showcase.py` from the SDK repository for all eight combinations.
 
 | Operation | Meaning | Example fields after `command <code>` |
 | --- | --- | --- |
@@ -307,7 +307,7 @@ The walkthrough registers listeners explicitly and checks two-player login, crea
 
 Run the SDK launcher without arguments for its native-style Swing window, or with `--console` for a terminal. Start with `connect tcp://localhost:8032 zero`, then `login Alice`. `help`, `stats` and `clear` are local SDK tool commands; they are separate from server administrator commands. The finite walkthrough handles credentials, heartbeat and recovery programmatically. Generic debug tools intentionally do not assume those application payloads.
 
-Stream heartbeat runs every 5 seconds after login; registered UDP keepalive runs every 10 seconds. Primary reliable connection receive timeout is 30 seconds, scanned by the framework maintenance scheduler. Datagram traffic does not refresh the primary reliable connection receive timeout. The server's `TickJob` uses `@Scheduled` and creates no executor itself.
+Reliable connection heartbeat runs every 5 seconds after login; registered UDP keepalive runs every 10 seconds. Primary reliable connection receive timeout is 30 seconds, scanned by the framework maintenance scheduler. Datagram traffic does not refresh the primary reliable connection receive timeout. The server's `TickJob` uses `@Scheduled` and creates no executor itself.
 
 This example uses local demonstration names, not account authentication. The command codes and payloads illustrate an application protocol; they are not reserved SDK operations.
 

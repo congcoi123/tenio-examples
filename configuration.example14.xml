@@ -17,8 +17,8 @@
                 <Property name="reader-buffer-size">1024</Property>
                 <Property name="writer-buffer-size">1024</Property>
             </Transport>
-            <!-- This Datagram companion belongs to the authenticated game Stream. -->
-            <Transport name="motion" provider="nio-udp" port="20004" depends-on="game">
+            <!-- This Datagram companion can associate with either authenticated reliable listener. -->
+            <Transport name="motion" provider="nio-udp" port="20004" depends-on="game,web">
                 <Property name="reader-workers">1</Property>
                 <Property name="cache-size">1</Property>
             </Transport>
