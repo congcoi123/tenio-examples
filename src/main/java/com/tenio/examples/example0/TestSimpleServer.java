@@ -40,7 +40,7 @@ import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
 import com.tenio.core.handler.event.EventReceivedMessageFromPlayer;
 import com.tenio.core.handler.event.EventServerInitialization;
-import com.tenio.core.network.entity.connection.Connection;
+import com.tenio.core.network.entity.connection.ReliableConnection;
 import com.tenio.examples.server.SharedEventKey;
 import java.util.Map;
 
@@ -78,7 +78,7 @@ public final class TestSimpleServer extends AbstractHandler implements EventConn
     if (admission.isRefused() || admission.message().isEmpty()) {
       return;
     }
-    Connection connection = admission.connection().orElseThrow();
+    ReliableConnection connection = admission.connection().orElseThrow();
     ZeroMap message = admission.message().orElseThrow();
     api().login(message.getString(SharedEventKey.KEY_PLAYER_LOGIN), connection);
   }

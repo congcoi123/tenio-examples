@@ -36,7 +36,7 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/** Peer-specific UDP transport. UDP registration and convey IDs belong to application code. */
+/** Peer-specific UDP transport. UDP registration and routing IDs belong to application code. */
 public final class UDP implements AutoCloseable {
 
   private static final int MAX_DATAGRAM = 65507;

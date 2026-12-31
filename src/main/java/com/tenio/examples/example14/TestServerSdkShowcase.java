@@ -42,7 +42,7 @@ import com.tenio.core.handler.event.EventAccessDatagramChannelRequestValidation;
 import com.tenio.core.handler.event.EventAccessDatagramChannelRequestValidationResult;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
-import com.tenio.core.network.entity.connection.Connection;
+import com.tenio.core.network.entity.connection.ReliableConnection;
 import com.tenio.examples.server.AbstractExampleConfiguration;
 
 import java.security.MessageDigest;
@@ -50,6 +50,7 @@ import java.security.SecureRandom;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import com.tenio.core.network.entity.connection.DatagramConnection;
 
 /**
  * Server counterpart to tenio-client-tools ShowcaseClient; no SDK dependency is needed here.
@@ -162,7 +163,7 @@ public final class TestServerSdkShowcase {
             if (admission.isRefused() || admission.message().isEmpty()) {
                 return;
             }
-            Connection connection = admission.connection().orElseThrow();
+            ReliableConnection connection = admission.connection().orElseThrow();
             DataCollection message = admission.message().orElseThrow();
             var request = ShowcaseWire.request(message);
             String identity = request.getString("name");
@@ -224,10 +225,17 @@ public final class TestServerSdkShowcase {
         /**
          * {@inheritDoc}
          */
-        public void onAccessDatagramChannelRequestValidationResult(Player player, int convey, AccessDatagramChannelResult result) {
+        public void onAccessDatagramChannelRequestValidationResult(Player player,
+                DatagramConnection datagram, AccessDatagramChannelResult result) {
             if (result == AccessDatagramChannelResult.SUCCESS) {
-                response().setContent(ShowcaseWire.response(map().putString("kind", "udp-ready").putInteger("convey", convey), player))
-                        .setRecipientPlayer(player)
+
+                if (datagram == null || !datagram.isAvailable()) {
+                    return;
+                }
+                int routingId = datagram.getRoutingId();
+                connectionResponse().setContent(ShowcaseWire.response(
+                                map().putString("kind", "udp-ready").putInteger("routing", routingId), player))
+                        .setRecipientConnection(datagram.getReliableConnection())
                         .write();
             }
         }

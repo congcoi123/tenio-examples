@@ -58,7 +58,7 @@ public final class TestClientAccessDatagramChannel implements SocketListener<Zer
   private final ClientTasks tasks = new ClientTasks();
   private int echoesSent;
   private boolean started;
-  private int udpConvey;
+  private int udpRoutingId;
 
   public TestClientAccessDatagramChannel() throws IOException {
     playerName = ClientUtility.generateRandomString(5);
@@ -111,11 +111,11 @@ public final class TestClientAccessDatagramChannel implements SocketListener<Zer
         }
       }
       case DatagramEstablishedState.ESTABLISHED -> {
-        udpConvey = udpParcel.getInteger(1);
+        udpRoutingId = udpParcel.getInteger(1);
         var udpMessageData = DataUtility.newZeroMap();
         udpMessageData.putByte(SharedEventKey.KEY_COMMAND, DatagramEstablishedState.ESTABLISHED);
         var request = DataUtility.newZeroMap();
-        request.putInteger(SharedEventKey.KEY_UDP_CONVEY_ID, udpConvey);
+        request.putInteger(SharedEventKey.KEY_UDP_ROUTING_ID, udpRoutingId);
         request.putZeroMap(SharedEventKey.KEY_UDP_MESSAGE_DATA, udpMessageData);
         udp.send(request);
       }
@@ -137,7 +137,7 @@ public final class TestClientAccessDatagramChannel implements SocketListener<Zer
         .putByte(SharedEventKey.KEY_COMMAND, DatagramEstablishedState.COMMUNICATING)
         .putString(SharedEventKey.KEY_CLIENT_SERVER_ECHO, "Hello from client " + echoesSent);
     udp.send(DataUtility.newZeroMap()
-        .putInteger(SharedEventKey.KEY_UDP_CONVEY_ID, udpConvey)
+        .putInteger(SharedEventKey.KEY_UDP_ROUTING_ID, udpRoutingId)
         .putZeroMap(SharedEventKey.KEY_UDP_MESSAGE_DATA, body));
   }
 

@@ -29,7 +29,7 @@ import com.tenio.core.bootstrap.annotation.EventHandler;
 import com.tenio.core.entity.define.result.ConnectionAdmission;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
-import com.tenio.core.network.entity.connection.Connection;
+import com.tenio.core.network.entity.connection.ReliableConnection;
 import com.tenio.examples.server.SharedEventKey;
 
 @EventHandler
@@ -41,7 +41,7 @@ public final class ConnectionEstablishedHandler extends AbstractHandler
     if (admission.isRefused() || admission.message().isEmpty()) {
       return;
     }
-    Connection connection = admission.connection().orElseThrow();
+    ReliableConnection connection = admission.connection().orElseThrow();
     MsgPackMap message = admission.message().orElseThrow();
     api().login(message.getString(SharedEventKey.KEY_PLAYER_LOGIN), connection);
   }

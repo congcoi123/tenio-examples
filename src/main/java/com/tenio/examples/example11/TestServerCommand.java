@@ -37,7 +37,7 @@ import com.tenio.core.entity.define.result.ConnectionAdmission;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
-import com.tenio.core.network.entity.connection.Connection;
+import com.tenio.core.network.entity.connection.ReliableConnection;
 import com.tenio.examples.server.AbstractExampleConfiguration;
 import com.tenio.examples.server.SharedEventKey;
 import com.tenio.examples.server.ZeroMapCommandPolicy;
@@ -81,7 +81,7 @@ public final class TestServerCommand {
       if (admission.isRefused() || admission.message().isEmpty()) {
         return;
       }
-      Connection connection = admission.connection().orElseThrow();
+      ReliableConnection connection = admission.connection().orElseThrow();
       ZeroMap message = admission.message().orElseThrow();
       api().login(message.getString(SharedEventKey.KEY_PLAYER_LOGIN), connection);
     }

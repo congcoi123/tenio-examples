@@ -62,7 +62,7 @@ public final class TestClientMovement extends AbstractLogger implements SocketLi
   private final ClientTasks tasks = new ClientTasks();
   private final TCP tcp;
   private boolean measurementsStarted;
-  private int udpConvey;
+  private int udpRoutingId;
   private volatile long sentTimestamp;
 
   public TestClientMovement(String playerName) throws IOException {
@@ -156,11 +156,11 @@ public final class TestClientMovement extends AbstractLogger implements SocketLi
           }
         }
         case DatagramEstablishedState.ESTABLISHED -> {
-          udpConvey = accessingPhaseData.getInteger(1);
+          udpRoutingId = accessingPhaseData.getInteger(1);
           var udpMessageData = DataUtility.newZeroMap();
           udpMessageData.putByte(SharedEventKey.KEY_COMMAND, DatagramEstablishedState.ESTABLISHED);
           var request = DataUtility.newZeroMap();
-          request.putInteger(SharedEventKey.KEY_UDP_CONVEY_ID, udpConvey);
+          request.putInteger(SharedEventKey.KEY_UDP_ROUTING_ID, udpRoutingId);
           request.putZeroMap(SharedEventKey.KEY_UDP_MESSAGE_DATA, udpMessageData);
           udp.send(request);
         }
@@ -216,7 +216,7 @@ public final class TestClientMovement extends AbstractLogger implements SocketLi
     udpMessageData.putString(SharedEventKey.KEY_PLAYER_REQUEST_NEIGHBOURS,
         ClientUtility.generateRandomString(10));
     var request = DataUtility.newZeroMap();
-    request.putInteger(SharedEventKey.KEY_UDP_CONVEY_ID, udpConvey);
+    request.putInteger(SharedEventKey.KEY_UDP_ROUTING_ID, udpRoutingId);
     request.putZeroMap(SharedEventKey.KEY_UDP_MESSAGE_DATA, udpMessageData);
     udp.send(request);
   }

@@ -37,7 +37,7 @@ public final class SharedEventKey {
   public static final String KEY_DATA = "kd";
   public static final String KEY_DATA_1 = "kd1";
   public static final String KEY_DATA_2 = "kd2";
-  public static final String KEY_UDP_CONVEY_ID = "u";
+  public static final String KEY_UDP_ROUTING_ID = "u";
   public static final String KEY_UDP_MESSAGE_DATA = "d";
 
   private SharedEventKey() {

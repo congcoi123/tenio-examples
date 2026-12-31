@@ -56,7 +56,7 @@ public final class TestClientMsgPackEcho implements SocketListener<MsgPackMap>, 
   private final TCP tcp;
   private final ClientTasks tasks = new ClientTasks();
   private volatile UDP udp;
-  private int udpConvey;
+  private int udpRoutingId;
   private int sent;
   private final AtomicInteger received = new AtomicInteger();
 
@@ -100,13 +100,13 @@ public final class TestClientMsgPackEcho implements SocketListener<MsgPackMap>, 
         }
       }
       case DatagramEstablishedState.ESTABLISHED -> {
-        udpConvey = state[1];
+        udpRoutingId = state[1];
         tasks.repeat(() -> {
           if (++sent <= 5) {
             var body = DataUtility.newMsgMap()
                 .putString(SharedEventKey.KEY_CLIENT_SERVER_ECHO, "MsgPack echo " + sent);
             udp.send(DataUtility.newMsgMap()
-                .putInteger(SharedEventKey.KEY_UDP_CONVEY_ID, udpConvey)
+                .putInteger(SharedEventKey.KEY_UDP_ROUTING_ID, udpRoutingId)
                 .putMsgPackMap(SharedEventKey.KEY_UDP_MESSAGE_DATA, body));
           }
         }, 0, 1, TimeUnit.SECONDS);

@@ -34,7 +34,7 @@ import com.tenio.core.entity.define.result.ConnectionAdmission;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
 import com.tenio.core.handler.event.EventPlayerLogin;
-import com.tenio.core.network.entity.connection.Connection;
+import com.tenio.core.network.entity.connection.ReliableConnection;
 import com.tenio.spring.boot.annotation.ClientCommand;
 import com.tenio.spring.boot.annotation.Component;
 import com.tenio.spring.boot.annotation.EventHandler;
@@ -85,7 +85,7 @@ public final class LeaderboardNetwork {
             if (admission.isRefused() || admission.message().isEmpty()) {
                 return;
             }
-            Connection connection = admission.connection().orElseThrow();
+            ReliableConnection connection = admission.connection().orElseThrow();
             DataCollection data = admission.message().orElseThrow();
             if (data instanceof ZeroMap request
                     && request.containsKey("name")

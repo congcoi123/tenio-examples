@@ -31,18 +31,25 @@ import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventAccessDatagramChannelRequestValidationResult;
 import com.tenio.examples.server.DatagramEstablishedState;
 import com.tenio.examples.server.SharedEventKey;
+import com.tenio.core.network.entity.connection.DatagramConnection;
 
 @EventHandler
 public final class AccessDatagramChannelRequestValidationResultHandler extends AbstractHandler
     implements EventAccessDatagramChannelRequestValidationResult<Player> {
 
   @Override
-  public void onAccessDatagramChannelRequestValidationResult(Player player, int udpConv, AccessDatagramChannelResult result) {
+  public void onAccessDatagramChannelRequestValidationResult(Player player,
+      DatagramConnection datagram, AccessDatagramChannelResult result) {
     if (result == AccessDatagramChannelResult.SUCCESS) {
-      var parcel = msgmap().putIntegerArray(SharedEventKey.KEY_ALLOW_TO_ACCESS_UDP_CHANNEL,
-          new int[] { DatagramEstablishedState.ESTABLISHED, udpConv });
 
-      response().setContent(parcel).setRecipientPlayer(player).write();
+      if (datagram == null || !datagram.isAvailable()) {
+        return;
+      }
+      int udpRoutingId = datagram.getRoutingId();
+      var parcel = msgmap().putIntegerArray(SharedEventKey.KEY_ALLOW_TO_ACCESS_UDP_CHANNEL,
+          new int[] { DatagramEstablishedState.ESTABLISHED, udpRoutingId });
+
+      connectionResponse().setContent(parcel).setRecipientConnection(datagram.getReliableConnection()).write();
     }
   }
 }

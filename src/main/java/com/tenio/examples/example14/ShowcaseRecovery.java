@@ -31,7 +31,7 @@ import com.tenio.core.bootstrap.annotation.Autowired;
 import com.tenio.core.bootstrap.annotation.Component;
 import com.tenio.core.entity.Player;
 import com.tenio.core.handler.AbstractHandler;
-import com.tenio.core.network.entity.connection.Connection;
+import com.tenio.core.network.entity.connection.ReliableConnection;
 import com.tenio.core.recovery.RecoveryManager;
 import com.tenio.core.recovery.RecoveryPolicy;
 
@@ -55,7 +55,7 @@ public final class ShowcaseRecovery extends AbstractHandler implements RecoveryP
     /**
      * {@inheritDoc}
      */
-    public Credentials credentials(Connection connection, DataCollection message) {
+    public Credentials credentials(ReliableConnection connection, DataCollection message) {
         var request = ShowcaseWire.request(message);
         if (!request.containsKey("resume-token")) {
             return null;
@@ -77,7 +77,7 @@ public final class ShowcaseRecovery extends AbstractHandler implements RecoveryP
     /**
      * {@inheritDoc}
      */
-    public void recover(Player player, Connection connection, Supplier<RecoveryManager.Result> capture) {
+    public void recover(Player player, ReliableConnection connection, Supplier<RecoveryManager.Result> capture) {
         synchronized (world.getMutationMonitor()) {
             resumed(player, connection, capture.get());
         }
@@ -86,7 +86,7 @@ public final class ShowcaseRecovery extends AbstractHandler implements RecoveryP
     /**
      * {@inheritDoc}
      */
-    public void resumed(Player player, Connection connection, RecoveryManager.Result result) {
+    public void resumed(Player player, ReliableConnection connection, RecoveryManager.Result result) {
         var snapshot = (ZeroMap) DataUtility.binariesToCollection(result.snapshot().type(), result.snapshot().bytes());
         var responseData = map().putString("kind", "resumed")
                         .putString("resume-token", result.token())

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Server schemaVersion="2">
+    <Properties>
+        <Property name="profile">default</Property>
+        <Property name="server-name">Cluster Messaging alpha</Property>
+        <Property name="server-id">cluster-alpha</Property>
+        <Property name="server-address">127.0.0.1</Property>
+        <Property name="version-code">1</Property>
+        <Property name="version-name">1.0</Property>
+    </Properties>
+    <Network>
+        <Transports>
+            <Transport name="game" provider="nio-tcp" port="19063"/>
+        </Transports>
+    </Network>
+    <Configuration>
+        <Properties>
+            <Property name="max-number-players">20</Property>
+            <Property name="max-number-rooms">20</Property>
+        </Properties>
+    </Configuration>
+    <Cluster enabled="true" provider="jdk-tls" id="alpha"
+             address="127.0.0.1" port="19061" store="alpha.p12"
+             password-env="TENIO_CLUSTER_STORE_PASSWORD"
+             capacity="8" max-bytes="4096" timeout-ms="3000">
+        <Peer id="beta" address="127.0.0.1" port="19062"
+              routes="chat/announce,presence/view,diagnostics/wait"/>
+    </Cluster>
+</Server>

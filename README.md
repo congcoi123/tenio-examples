@@ -89,6 +89,11 @@ The client receives `Hello from the command line: <player>` on login. In Intelli
 
 [TenIO Core configuration override reference](https://github.com/congcoi123/tenio-core/blob/master/docs/configuration-overrides.md)
 
+Reliable connection handlers use `ReliableConnection` regardless of provider.
+Datagram authentication results contain `Optional<DatagramConnection>`; examples
+send the assigned routing identifier only to the exact owning reliable connection.
+See the [TenIO transport guide](https://github.com/congcoi123/tenio-core/blob/master/docs/transports/README.md).
+
 ## Examples
 
 | Package | Demonstrates | Configuration |
@@ -96,7 +101,7 @@ The client receives `Hello from the command line: <player>` on login. In Intelli
 | example0 | Minimal server and mixed ZeroMap/MsgPack echoes | Embedded default; accepts an XML path and program overrides |
 | example1 | Login, custom codec extension points | configuration.example1.xml |
 | example2 | Finite state machine and message dispatch | No network server |
-| example3 | TCP login, UDP registration, convey ID, ZeroMap echo | configuration.example3.xml |
+| example3 | TCP login, UDP registration, routing ID, ZeroMap echo | configuration.example3.xml |
 | example4 | Movement simulation, steering, UDP statistics | configuration.example4.xml |
 | example5 | Entity/component/system simulation | No network server |
 | example6 | TCP echo load generator | configuration.example6.xml |
@@ -111,6 +116,7 @@ The client receives `Hello from the command line: <player>` on login. In Intelli
 | example16 | Micronaut lifecycle, constructor injection and a TenIO TCP command | [Micronaut greeting](docs/example16.md) |
 | example17 | Quarkus CDI and TenIO TCP, packaged as a separate JVM app | [Quarkus greeting](docs/example17.md) |
 | example18 | Vert.x worker lifecycle, event bus and TenIO TCP | [Vert.x greeting](docs/example18.md) |
+| example19 | Authenticated two-JVM Cluster chat, acknowledgement and presence snapshots | [Cluster Messaging](docs/example19.md) |
 
 Example6 defaults to 100 clients. Use `-Dtenio.clients=10000` before the main class to opt into a larger load test. It uses one platform reader thread per client and is a demonstration, not a high-scale benchmark driver.
 
