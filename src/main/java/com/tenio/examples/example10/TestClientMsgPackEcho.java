@@ -52,15 +52,18 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class TestClientMsgPackEcho implements SocketListener<MsgPackMap>, DatagramListener<MsgPackMap> {
 
-  private final String playerName = ClientUtility.generateRandomString(5);
+  private final String playerName;
   private final TCP tcp;
-  private final ClientTasks tasks = new ClientTasks();
+  private final ClientTasks tasks;
   private volatile UDP udp;
   private int udpRoutingId;
   private int sent;
-  private final AtomicInteger received = new AtomicInteger();
+  private final AtomicInteger received;
 
   public TestClientMsgPackEcho() throws IOException {
+    this.playerName = ClientUtility.generateRandomString(5);
+    this.tasks = new ClientTasks();
+    this.received = new AtomicInteger();
     tcp = new TCP("localhost", 8032, 5000);
     tcp.handleDisconnection(() -> {
       tasks.close();

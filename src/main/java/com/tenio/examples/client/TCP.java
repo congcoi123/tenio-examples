@@ -25,6 +25,7 @@ THE SOFTWARE.
 package com.tenio.examples.client;
 
 import com.tenio.common.data.DataCollection;
+import com.tenio.common.logger.SystemLogger;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -36,19 +37,25 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /** A blocking example transport with one owned reader and serialized writes. */
-public final class TCP implements AutoCloseable {
+public final class TCP extends SystemLogger implements AutoCloseable {
 
-  private final Socket socket = new Socket();
-  private final ClientCodec codec = new ClientCodec();
-  private final AtomicBoolean receiving = new AtomicBoolean();
-  private final AtomicBoolean closed = new AtomicBoolean();
+  private final Socket socket;
+  private final ClientCodec codec;
+  private final AtomicBoolean receiving;
+  private final AtomicBoolean closed;
   private final DataInputStream input;
   private final DataOutputStream output;
-  private volatile Consumer<Throwable> errorHandler = Throwable::printStackTrace;
-  private volatile Runnable disconnected = () -> { };
+  private volatile Consumer<Throwable> errorHandler;
+  private volatile Runnable disconnected;
 
   /** Connect without starting callbacks; configure listeners before calling receive. */
   public TCP(String host, int port, int timeoutMillis) throws IOException {
+    this.socket = new Socket();
+    this.codec = new ClientCodec();
+    this.receiving = new AtomicBoolean();
+    this.closed = new AtomicBoolean();
+    this.errorHandler = this::reportFailure;
+    this.disconnected = () -> { };
     if (timeoutMillis <= 0) {
       throw new IllegalArgumentException("Connection timeout must be positive");
     }
@@ -70,6 +77,12 @@ public final class TCP implements AutoCloseable {
   }
 
   public TCP(String host, int port, Consumer<TCP> onSuccess) {
+    this.socket = new Socket();
+    this.codec = new ClientCodec();
+    this.receiving = new AtomicBoolean();
+    this.closed = new AtomicBoolean();
+    this.errorHandler = this::reportFailure;
+    this.disconnected = () -> { };
     try {
       socket.connect(new InetSocketAddress(host, port), 5000);
       socket.setTcpNoDelay(true);
@@ -90,6 +103,13 @@ public final class TCP implements AutoCloseable {
 
   public boolean isClosed() {
     return closed.get();
+  }
+
+  /** Reports transport failures through the default level-guarded logger. */
+  private void reportFailure(Throwable failure) {
+    if (isErrorEnabled()) {
+      error(failure);
+    }
   }
 
   public void handleException(Consumer<Throwable> handler) {

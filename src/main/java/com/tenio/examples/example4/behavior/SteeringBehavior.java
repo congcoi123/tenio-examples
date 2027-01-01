@@ -59,7 +59,7 @@ public final class SteeringBehavior implements Renderable {
   // used in path following
   public static final float WAYPOINT_SEEK_DISTANCE = 20;
 
-  private final ParamLoader paramLoader = ParamLoader.getInstance();
+  private final ParamLoader paramLoader;
 
   // a pointer to the owner of this instance
   private final Vehicle vehicle;
@@ -103,10 +103,10 @@ public final class SteeringBehavior implements Renderable {
    * This function calculates how much of its max steering force the vehicle has
    * left to apply and then applies that amount of the force to add.
    */
-  private final Vector2 vAccumulateForce = Vector2.newInstance();
+  private final Vector2 vAccumulateForce;
   // the steering force created by the combined effect of all
   // the selected behaviors
-  private Vector2 steeringForce = Vector2.newInstance();
+  private Vector2 steeringForce;
   // these can be used to keep track of friends, pursuers, or prey
   private Vehicle targetAgent1;
   private Vehicle targetAgent2;
@@ -121,9 +121,13 @@ public final class SteeringBehavior implements Renderable {
   // what type of method is used to sum any active behavior
   private SummingMethod summingMethod;
   // a vertex buffer rqd for drawing the detection box
-  private List<Vector2> detectBox = new ArrayList<>(4);
+  private List<Vector2> detectBox;
 
   public SteeringBehavior(Vehicle agent) {
+    this.paramLoader = ParamLoader.getInstance();
+    this.vAccumulateForce = Vector2.newInstance();
+    this.steeringForce = Vector2.newInstance();
+    this.detectBox = new ArrayList<>(4);
 
     vehicle = agent;
     behaviorFlag = 0;

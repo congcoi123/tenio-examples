@@ -38,10 +38,12 @@ final class ClientCodec {
 
   static final int MAX_TCP_PAYLOAD = 4 * 1024 * 1024;
 
-  private final BinaryPacketEncoder encoder = new BinaryPacketEncoder();
-  private final BinaryPacketDecoder decoder = new BinaryPacketDecoder();
+  private final BinaryPacketEncoder encoder;
+  private final BinaryPacketDecoder decoder;
 
   ClientCodec() {
+    this.encoder = new BinaryPacketEncoder();
+    this.decoder = new BinaryPacketDecoder();
     // Separate codec instances: compression/encryption implementations may hold mutable state.
     encoder.setCompressor(new DefaultBinaryPacketCompressor());
     encoder.setEncryptor(new DefaultBinaryPacketEncryptor());

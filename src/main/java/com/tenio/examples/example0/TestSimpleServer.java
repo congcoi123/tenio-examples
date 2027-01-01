@@ -67,10 +67,12 @@ public final class TestSimpleServer extends AbstractHandler implements EventConn
 
   @Override
   public void onServerInitialization(String serverName) {
-    var tcp = ((CoreConfiguration) configuration()).configuredStreams().get("game");
-    var address = configuration().getString(CoreConfigurationType.SERVER_ADDRESS);
-    var endpoint = tcp == null ? "disabled" : address + ":" + tcp.config().port();
-    info("SIMPLE SERVER", serverName + " | TCP " + endpoint + " | " + greeting());
+    if (isInfoEnabled()) {
+      var tcp = ((CoreConfiguration) configuration()).configuredStreams().get("game");
+      var address = configuration().getString(CoreConfigurationType.SERVER_ADDRESS);
+      var endpoint = tcp == null ? "disabled" : address + ":" + tcp.config().port();
+      info("SIMPLE SERVER", serverName + " | TCP " + endpoint + " | " + greeting());
+    }
   }
 
   @Override

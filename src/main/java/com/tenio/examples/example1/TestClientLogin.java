@@ -47,9 +47,10 @@ public final class TestClientLogin implements SocketListener<DataCollection> {
 
   private static final int SOCKET_PORT = 8032;
   private final TCP tcp;
-  private final ClientTasks tasks = new ClientTasks();
+  private final ClientTasks tasks;
 
   public TestClientLogin() throws IOException {
+    this.tasks = new ClientTasks();
     tcp = new TCP("localhost", SOCKET_PORT, 5000);
     tcp.handleDisconnection(tasks::close);
     String name = ClientUtility.generateRandomString(5);

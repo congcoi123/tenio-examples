@@ -52,15 +52,19 @@ public final class TestClientWebsocket implements WebSocket.Listener {
     private static final int MAX_MESSAGE_LENGTH = 1024 * 1024;
     private static final int TIMEOUT_SECONDS = 10;
 
-    private final ArrayBlockingQueue<Object> messages = new ArrayBlockingQueue<>(16);
-    private final ByteArrayOutputStream fragments = new ByteArrayOutputStream();
-    private final CompletableFuture<Void> pong = new CompletableFuture<>();
-    private final CompletableFuture<Void> closed = new CompletableFuture<>();
+    private final ArrayBlockingQueue<Object> messages;
+    private final ByteArrayOutputStream fragments;
+    private final CompletableFuture<Void> pong;
+    private final CompletableFuture<Void> closed;
 
     /**
      * Creates a listener with a bounded received queue.
      */
     public TestClientWebsocket() {
+        this.messages = new ArrayBlockingQueue<>(16);
+        this.fragments = new ByteArrayOutputStream();
+        this.pong = new CompletableFuture<>();
+        this.closed = new CompletableFuture<>();
     }
 
     /**

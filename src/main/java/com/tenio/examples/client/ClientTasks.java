@@ -32,8 +32,13 @@ import java.util.concurrent.TimeUnit;
 /** Small per-client scheduler; close it with the connection. */
 public final class ClientTasks implements AutoCloseable {
 
-  private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(
-      Thread.ofPlatform().daemon().name("tenio-example-timer").factory());
+  private final ScheduledExecutorService executor;
+
+  /** Initializes the ClientTasks instance state. */
+  public ClientTasks() {
+    this.executor = Executors.newSingleThreadScheduledExecutor(
+        Thread.ofPlatform().daemon().name("tenio-example-timer").factory());
+  }
 
   public ScheduledFuture<?> later(Runnable action, long delayMillis) {
     return executor.schedule(action, delayMillis, TimeUnit.MILLISECONDS);

@@ -37,12 +37,15 @@ import java.awt.Color;
 public final class ECS extends EcsHeartBeat {
 
   private final GameContext gameContext;
-  private boolean toggleMotion = true;
-  private boolean toggleAnimation = true;
-  private boolean toggleView = true;
+  private boolean toggleMotion;
+  private boolean toggleAnimation;
+  private boolean toggleView;
 
   public ECS(int cx, int cy) {
     super(cx, cy);
+    this.toggleMotion = true;
+    this.toggleAnimation = true;
+    this.toggleView = true;
 
     ContextInfo info = new ContextInfo("Game", GameComponent.getComponentNames(),
         GameComponent.getComponentTypes(), GameComponent.getNumberComponents());

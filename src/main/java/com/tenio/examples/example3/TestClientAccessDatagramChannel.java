@@ -55,12 +55,13 @@ public final class TestClientAccessDatagramChannel implements SocketListener<Zer
   private final TCP tcp;
   private final String playerName;
   private volatile UDP udp;
-  private final ClientTasks tasks = new ClientTasks();
+  private final ClientTasks tasks;
   private int echoesSent;
   private boolean started;
   private int udpRoutingId;
 
   public TestClientAccessDatagramChannel() throws IOException {
+    this.tasks = new ClientTasks();
     playerName = ClientUtility.generateRandomString(5);
 
     tcp = new TCP("localhost", SOCKET_PORT, 5000);

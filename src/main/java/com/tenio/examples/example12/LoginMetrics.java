@@ -32,7 +32,12 @@ import java.util.concurrent.atomic.LongAdder;
 @Component(profile = "metrics")
 public final class LoginMetrics {
 
-    private final LongAdder logins = new LongAdder();
+    private final LongAdder logins;
+
+    /** Initializes the LoginMetrics instance state. */
+    public LoginMetrics() {
+        this.logins = new LongAdder();
+    }
 
     public void recordLogin() {
         logins.increment();

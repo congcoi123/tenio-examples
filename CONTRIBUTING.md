@@ -40,3 +40,10 @@ $ git commit -m "fix: could not find the configuration file"
 - **chore** - updating grunt tasks etc, no production code change.
 - **ci** - ci configure.
 - **perf** - a code change that improves performance.
+
+
+## Java source conventions
+
+Initialize named instance fields in constructors after superclass initialization, in declaration order. Preserve delegation, static/interface constants, and actual lifecycle/DI initialization.
+Use TenIO Common AbstractLogger/SystemLogger or composition for diagnostics, with the matching enabled-level guard before constructing arguments. Keep state, callbacks, counters, and exception handling outside log-only guards. Do not use raw platform loggers or printStackTrace. Intentional demo/CLI output and visual debugger window creation are not diagnostics.
+The root Maven `SourceConventionTest` checks standalone and integration source trees, including fixtures, with negative regression examples.

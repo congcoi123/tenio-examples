@@ -118,9 +118,10 @@ public final class TestClientCapabilities {
     private static final class Connection implements AutoCloseable {
 
         private final TCP tcp;
-        private final LinkedBlockingQueue<ZeroMap> messages = new LinkedBlockingQueue<>();
+        private final LinkedBlockingQueue<ZeroMap> messages;
 
         private Connection(String host, int port) throws IOException {
+            this.messages = new LinkedBlockingQueue<>();
             tcp = new TCP(host, port, 5000);
             tcp.receive(data -> {
                         if (data instanceof ZeroMap message) {

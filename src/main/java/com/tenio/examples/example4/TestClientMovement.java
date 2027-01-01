@@ -59,13 +59,14 @@ public final class TestClientMovement extends AbstractLogger implements SocketLi
   private final String playerName;
   private final LocalCounter localCounter;
   private volatile UDP udp;
-  private final ClientTasks tasks = new ClientTasks();
+  private final ClientTasks tasks;
   private final TCP tcp;
   private boolean measurementsStarted;
   private int udpRoutingId;
   private volatile long sentTimestamp;
 
   public TestClientMovement(String playerName) throws IOException {
+    this.tasks = new ClientTasks();
     this.playerName = playerName;
     localCounter = LocalCounter.newInstance();
 

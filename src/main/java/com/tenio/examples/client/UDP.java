@@ -25,6 +25,7 @@ THE SOFTWARE.
 package com.tenio.examples.client;
 
 import com.tenio.common.data.DataCollection;
+import com.tenio.common.logger.SystemLogger;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.DatagramPacket;
@@ -37,18 +38,21 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /** Peer-specific UDP transport. UDP registration and routing IDs belong to application code. */
-public final class UDP implements AutoCloseable {
+public final class UDP extends SystemLogger implements AutoCloseable {
 
   private static final int MAX_DATAGRAM = 65507;
 
   private final DatagramSocket socket;
   private final InetAddress remoteAddress;
   private final int remotePort;
-  private final ClientCodec codec = new ClientCodec();
-  private final AtomicBoolean receiving = new AtomicBoolean();
-  private volatile Consumer<Throwable> errorHandler = Throwable::printStackTrace;
+  private final ClientCodec codec;
+  private final AtomicBoolean receiving;
+  private volatile Consumer<Throwable> errorHandler;
 
   public UDP(String host, int port) throws IOException {
+    this.codec = new ClientCodec();
+    this.receiving = new AtomicBoolean();
+    this.errorHandler = this::reportFailure;
     remoteAddress = InetAddress.getByName(host);
     remotePort = port;
     socket = new DatagramSocket(null);
@@ -67,6 +71,9 @@ public final class UDP implements AutoCloseable {
 
   /** Compatibility adapter; the boolean retains the old local broadcast-listener behavior. */
   public UDP(int port, boolean broadcast, Consumer<UDP> onSuccess) {
+    this.codec = new ClientCodec();
+    this.receiving = new AtomicBoolean();
+    this.errorHandler = this::reportFailure;
     try {
       remoteAddress = InetAddress.getLoopbackAddress();
       remotePort = port;
@@ -115,6 +122,13 @@ public final class UDP implements AutoCloseable {
 
   public boolean isClosed() {
     return socket.isClosed();
+  }
+
+  /** Reports transport failures through the default level-guarded logger. */
+  private void reportFailure(Throwable failure) {
+    if (isErrorEnabled()) {
+      error(failure);
+    }
   }
 
   public void handleException(Consumer<Throwable> handler) {

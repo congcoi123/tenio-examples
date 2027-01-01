@@ -39,10 +39,11 @@ public final class Wife extends BaseEntity {
   /**
    * Is she cooking?
    */
-  private boolean flagCooking = false;
+  private boolean flagCooking;
 
   public Wife(MessageDispatcher dispatcher, EntityName name) {
     super(name);
+    this.flagCooking = false;
     location = Location.SHACK;
     state = new FsmComponent<>(dispatcher, this);
     state.setCurrentState(DoHouseWork.getInstance());

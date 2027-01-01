@@ -55,9 +55,9 @@ public final class ShowcaseWorld extends AbstractHandler implements EventServerI
      */
     public static final String CHANNEL = "sdk-chat";
     private static final int ENTITY_LIMIT = 200, STATE_BYTES = 4096, SUBSCRIBERS = 200;
-    private final java.security.SecureRandom random = new java.security.SecureRandom();
-    private final Object mutation = new Object();
-    private final AtomicLong ticks = new AtomicLong();
+    private final java.security.SecureRandom random;
+    private final Object mutation;
+    private final AtomicLong ticks;
     private Room lobby;
     private Channel channel;
 
@@ -65,6 +65,9 @@ public final class ShowcaseWorld extends AbstractHandler implements EventServerI
      * Creates the framework-instantiated ShowcaseWorld component.
      */
     public ShowcaseWorld() {
+        this.random = new java.security.SecureRandom();
+        this.mutation = new Object();
+        this.ticks = new AtomicLong();
     }
 
     /**
@@ -132,7 +135,9 @@ public final class ShowcaseWorld extends AbstractHandler implements EventServerI
         api().enableStateReplication(ENTITY_LIMIT, STATE_BYTES, SUBSCRIBERS);
         lobby = create("SDK lobby", null);
         api().createChannel(CHANNEL);
-        info("SDK SHOWCASE", "READY");
+        if (isInfoEnabled()) {
+            info("SDK SHOWCASE", "READY");
+        }
     }
 
     /**

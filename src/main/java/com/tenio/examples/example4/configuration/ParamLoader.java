@@ -24,6 +24,7 @@ THE SOFTWARE.
 
 package com.tenio.examples.example4.configuration;
 
+import com.tenio.common.logger.SystemLogger;
 import com.tenio.common.utility.MathUtility;
 import java.io.IOException;
 
@@ -32,14 +33,22 @@ import java.io.IOException;
  */
 public final class ParamLoader extends FileLoaderBase {
 
+  /** Shared configuration-load diagnostic logger. */
+  private static final ConfigLogger LOGGER = new ConfigLogger();
   private static ParamLoader instance = null;
 
   static {
     try {
       instance = new ParamLoader();
     } catch (IOException exception) {
-      exception.printStackTrace();
+      if (LOGGER.isErrorEnabled()) {
+        LOGGER.error(exception, "Unable to load movement configuration");
+      }
     }
+  }
+
+  /** Logs configuration loading failures before the singleton is available. */
+  private static final class ConfigLogger extends SystemLogger {
   }
 
   public int NUM_AGENTS;

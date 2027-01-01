@@ -144,8 +144,8 @@ public final class TestServerSdkShowcase {
             EventAccessDatagramChannelRequestValidation<DataCollection>,
             EventAccessDatagramChannelRequestValidationResult<Player> {
 
-        private final Map<Long, DataType> formats = new ConcurrentHashMap<>();
-        private final SecureRandom random = new SecureRandom();
+        private final Map<Long, DataType> formats;
+        private final SecureRandom random;
 
         @Autowired
         private ShowcaseWorld world;
@@ -154,6 +154,8 @@ public final class TestServerSdkShowcase {
          * Creates the framework-instantiated Connections component.
          */
         public Connections() {
+            this.formats = new ConcurrentHashMap<>();
+            this.random = new SecureRandom();
         }
 
         /**

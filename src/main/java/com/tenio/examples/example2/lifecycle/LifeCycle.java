@@ -49,9 +49,10 @@ public final class LifeCycle extends AbstractHeartBeat implements MessageListene
   /**
    * Making slow steps to inspect what happening.
    */
-  private float tick = 0;
+  private float tick;
 
   private LifeCycle() {
+    this.tick = 0;
     // create a manager
     entityManager = new EntityManager();
     messageDispatcher = new MessageDispatcher(entityManager);

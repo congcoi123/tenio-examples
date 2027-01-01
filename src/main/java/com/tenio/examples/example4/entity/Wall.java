@@ -36,23 +36,33 @@ public final class Wall implements Renderable {
 
   private float vax;
   private float vay;
-  private final Vector2 vectorA = Vector2.newInstance();
+  private final Vector2 vectorA;
   private float vbx;
   private float vby;
-  private final Vector2 vectorB = Vector2.newInstance();
+  private final Vector2 vectorB;
   private float vnx;
   private float vny;
-  private final Vector2 vectorN = Vector2.newInstance();
+  private final Vector2 vectorN;
   private float vcx;
   private float vcy;
-  private final Vector2 vectorC = Vector2.newInstance();
+  private final Vector2 vectorC;
 
-  private boolean renderNormal = false;
+  private boolean renderNormal;
 
   public Wall() {
+    this.vectorA = Vector2.newInstance();
+    this.vectorB = Vector2.newInstance();
+    this.vectorN = Vector2.newInstance();
+    this.vectorC = Vector2.newInstance();
+    this.renderNormal = false;
   }
 
   public Wall(float aX, float aY, float bX, float bY) {
+    this.vectorA = Vector2.newInstance();
+    this.vectorB = Vector2.newInstance();
+    this.vectorN = Vector2.newInstance();
+    this.vectorC = Vector2.newInstance();
+    this.renderNormal = false;
     vax = aX;
     vay = aY;
     vbx = bX;

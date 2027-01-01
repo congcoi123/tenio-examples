@@ -35,8 +35,14 @@ import java.util.Date;
 @EventHandler
 public final class ServerInitializedHandler extends AbstractHandler implements EventServerInitialization {
 
-    private final String pattern = "yyyy-MM-dd HH:mm:ss";
-    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
+    private final String pattern;
+    private final SimpleDateFormat simpleDateFormat;
+
+    /** Initializes the ServerInitializedHandler instance state. */
+    public ServerInitializedHandler() {
+        this.pattern = "yyyy-MM-dd HH:mm:ss";
+        this.simpleDateFormat = new SimpleDateFormat(pattern);
+    }
 
     @Override
     public void onServerInitialization(String serverName) {

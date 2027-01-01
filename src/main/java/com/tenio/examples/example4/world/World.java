@@ -60,15 +60,14 @@ public final class World extends AbstractHeartBeat {
     private final static float SEND_PACKETS_RATE = 1.0f / (float) ONE_SECOND_EXPECT_SEND_PACKETS;
     private final static int SAMPLE_RATE = 10;
 
-    private final InvertedAabbBox2D aabb = InvertedAabbBox2D.newInstance();
+    private final InvertedAabbBox2D aabb;
     // container containing any walls in the environment
-    private final List<Wall> walls = new ArrayList<>();
-    private final ParamLoader paramLoader = ParamLoader.getInstance();
+    private final List<Wall> walls;
+    private final ParamLoader paramLoader;
     // a container of all the moving entities
-    private final List<Vehicle> vehicles = new ArrayList<>(paramLoader.NUM_AGENTS);
+    private final List<Vehicle> vehicles;
     // any obstacles
-    private final List<BaseGameEntity> obstacles =
-            new ArrayList<>(paramLoader.NUM_OBSTACLES);
+    private final List<BaseGameEntity> obstacles;
     private final CellSpacePartition<Vehicle> cellSpace;
     // local copy of client window dimensions
     private final int clientX;
@@ -82,7 +81,7 @@ public final class World extends AbstractHeartBeat {
     private final boolean enableShowSensors;
     private final boolean enableShowSteeringForce;
     private final boolean enableShowCellSpaceInfo;
-    private final Smoother<Float> frameRateSmoother = new Smoother<>(SAMPLE_RATE, .0f);
+    private final Smoother<Float> frameRateSmoother;
     private final WorkerPool workerPool;
     // any path we may create for the vehicles to follow
     private Path path;
@@ -95,11 +94,18 @@ public final class World extends AbstractHeartBeat {
     private boolean enableShowFPS;
     private boolean enableRenderNeighbors;
     private boolean enableViewKeys;
-    private float sendingInterval = 0.0f;
+    private float sendingInterval;
     private WorldListener worldListener;
 
     public World(int cx, int cy) {
         super(cx, cy);
+        this.aabb = InvertedAabbBox2D.newInstance();
+        this.walls = new ArrayList<>();
+        this.paramLoader = ParamLoader.getInstance();
+        this.vehicles = new ArrayList<>(paramLoader.NUM_AGENTS);
+        this.obstacles = new ArrayList<>(paramLoader.NUM_OBSTACLES);
+        this.frameRateSmoother = new Smoother<>(SAMPLE_RATE, .0f);
+        this.sendingInterval = 0.0f;
 
         clientX = cx;
         clientY = cy;

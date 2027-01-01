@@ -53,9 +53,9 @@ public final class Vehicle extends MoveableEntity implements Renderable {
   // some steering behaviors give jerky looking movement. The
   // following members are used to smooth the vehicle's heading
   private final SmootherVector<Vector2> headingSmoother;
-  private final Vector2 smoothedHeading = Vector2.newInstance();
+  private final Vector2 smoothedHeading;
   // buffer for the vehicle shape
-  private final List<Vector2> shape = new ArrayList<>();
+  private final List<Vector2> shape;
   // this vector represents the average of the vehicle's heading
   // vector smoothed over the last few frames
   private float smoothedHeadingX;
@@ -74,6 +74,8 @@ public final class Vehicle extends MoveableEntity implements Renderable {
     super(position, 1, velocity, maxSpeed,
         Vector2.valueOf((float) Math.sin(rotation), (float) -Math.cos(rotation)), mass,
         Vector2.valueOf(scale, scale), maxTurnRate, maxForce);
+    this.smoothedHeading = Vector2.newInstance();
+    this.shape = new ArrayList<>();
 
     this.world = world;
     smoothedHeadingX = 0;
