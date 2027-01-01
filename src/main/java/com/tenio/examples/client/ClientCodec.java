@@ -26,9 +26,9 @@ package com.tenio.examples.client;
 
 import com.tenio.common.data.DataCollection;
 import com.tenio.core.network.codec.CodecUtility;
-import com.tenio.core.network.codec.decoder.BinaryPacketDecoderImpl;
-import com.tenio.core.network.codec.encoder.BinaryPacketEncoderImpl;
-import com.tenio.core.network.entity.outbound.packet.implement.PacketImpl;
+import com.tenio.core.network.codec.decoder.BinaryPacketDecoder;
+import com.tenio.core.network.codec.encoder.BinaryPacketEncoder;
+import com.tenio.core.network.entity.outbound.packet.Packet;
 import java.io.DataInputStream;
 import java.io.EOFException;
 import java.io.IOException;
@@ -38,8 +38,8 @@ final class ClientCodec {
 
   static final int MAX_TCP_PAYLOAD = 4 * 1024 * 1024;
 
-  private final BinaryPacketEncoderImpl encoder = new BinaryPacketEncoderImpl();
-  private final BinaryPacketDecoderImpl decoder = new BinaryPacketDecoderImpl();
+  private final BinaryPacketEncoder encoder = new BinaryPacketEncoder();
+  private final BinaryPacketDecoder decoder = new BinaryPacketDecoder();
 
   ClientCodec() {
     // Separate codec instances: compression/encryption implementations may hold mutable state.
@@ -50,7 +50,7 @@ final class ClientCodec {
   }
 
   byte[] encode(DataCollection message, boolean stream) {
-    var packet = PacketImpl.newInstance();
+    var packet = new Packet();
     packet.setDataType(message.getType());
     packet.setData(message.toBinaries());
     packet.hasLengthPrefixed(stream);

@@ -33,6 +33,7 @@ import com.tenio.core.bootstrap.annotation.EventHandler;
 import com.tenio.core.bootstrap.annotation.Setting;
 import com.tenio.core.command.client.AbstractClientCommandHandler;
 import com.tenio.core.entity.Player;
+import com.tenio.core.entity.setting.InitialRoomSetting;
 import com.tenio.core.entity.define.result.ConnectionAdmission;
 import com.tenio.core.handler.AbstractHandler;
 import com.tenio.core.handler.event.EventConnectionEstablishedResult;
@@ -105,7 +106,7 @@ public final class TestServerCommand {
 
     @Override
     public void execute(Player player, ZeroMap message) {
-      var setting = com.tenio.core.entity.setting.InitialRoomSetting.Builder.newInstance()
+      var setting = new InitialRoomSetting.Builder()
           .setName(message.getString("name")).setMaxParticipants(2).build();
       api().createRoom(setting, player);
     }
