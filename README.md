@@ -133,7 +133,7 @@ java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.example
 java -cp target/tenio-examples-2.0.0-jar-with-dependencies.jar com.tenio.examples.example7.TestClientWebsocket
 ```
 
-`TestClientWebsocket` uses the JDK `java.net.http.WebSocket` transport and TenIO Common MessagePack
+`TestClientWebsocket` uses the JDK `java.net.http.WebSocket` transport and TenIO Foundation MessagePack
 serialization. It requires no external browser client, WebSocket client library or client SDK.
 The examples remain Java 21 applications; this test client is separate from the official Java SDK.
 
@@ -386,3 +386,5 @@ $ git clone https://github.com/congcoi123/tenio-examples.git
 ```
 
 > Happy coding !
+
+The server examples use Foundation from the matching Core reactor. Example4 directly uses Foundation for application logging and workers, alongside a rebuilt standalone Engine that has no TenIO or logging dependencies. Resolve the matching local candidate artifacts, not an earlier Engine with the same version; do not combine Common and Foundation.

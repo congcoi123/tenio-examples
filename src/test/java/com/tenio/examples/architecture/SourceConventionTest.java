@@ -260,8 +260,7 @@ class SourceConventionTest {
 
     /** GUI debugger window creation is not a diagnostic log operation. */
     private static boolean isVisualDebugger(String source, String method) {
-        return method.equals("world.debug") && (source.endsWith("/example4/TestMovementMechanism.java")
-            || source.endsWith("/example4/handler/ServerInitializedHandler.java"))
+        return method.equals("super.debug") && source.endsWith("/example4/world/World.java")
             || method.equals("ecs.debug") && source.endsWith("/example5/TestEcsMechanism.java");
     }
 

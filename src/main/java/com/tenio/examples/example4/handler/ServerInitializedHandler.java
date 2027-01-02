@@ -35,7 +35,6 @@ import com.tenio.examples.example4.entity.Vehicle;
 import com.tenio.examples.example4.world.World;
 import com.tenio.examples.example4.world.WorldListener;
 import com.tenio.examples.server.SharedEventKey;
-import java.awt.GraphicsEnvironment;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,10 +46,8 @@ public final class ServerInitializedHandler extends AbstractHandler implements E
 
   @Override
   public void onServerInitialization(String serverName) {
-    var world = new World(Example4Constant.DESIGN_WIDTH, Example4Constant.DESIGN_HEIGHT);
-    if (!GraphicsEnvironment.isHeadless()) {
-      world.debug("[TenIO] Server Debugger : Stress Movement Simulation");
-    }
+    var world = new World(Example4Constant.DESIGN_WIDTH, Example4Constant.DESIGN_HEIGHT,
+        "[TenIO] Server Debugger : Stress Movement Simulation");
     world.setListener(new WorldListener() {
 
       @Override

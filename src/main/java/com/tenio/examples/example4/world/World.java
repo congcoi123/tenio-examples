@@ -24,6 +24,7 @@ THE SOFTWARE.
 
 package com.tenio.examples.example4.world;
 
+import com.tenio.common.logger.SystemLogger;
 import com.tenio.common.utility.MathUtility;
 import com.tenio.common.worker.WorkerPool;
 import com.tenio.engine.heartbeat.AbstractHeartBeat;
@@ -56,6 +57,13 @@ import java.util.List;
  */
 public final class World extends AbstractHeartBeat {
 
+    /** Application-owned logger, independent of the simulation heartbeat. */
+    private static final WorldLogger LOGGER = new WorldLogger();
+
+    /** Logs movement application failures, not Engine failures. */
+    private static final class WorldLogger extends SystemLogger {
+    }
+
     private final static int ONE_SECOND_EXPECT_SEND_PACKETS = 10;
     private final static float SEND_PACKETS_RATE = 1.0f / (float) ONE_SECOND_EXPECT_SEND_PACKETS;
     private final static int SAMPLE_RATE = 10;
@@ -82,7 +90,9 @@ public final class World extends AbstractHeartBeat {
     private final boolean enableShowSteeringForce;
     private final boolean enableShowCellSpaceInfo;
     private final Smoother<Float> frameRateSmoother;
-    private final WorkerPool workerPool;
+    // Owned by the accepted heartbeat, never by an unregistered World.
+    private WorkerPool workerPool;
+    private final String debugTitle;
     // any path we may create for the vehicles to follow
     private Path path;
     // set true to pause the motion
@@ -97,8 +107,15 @@ public final class World extends AbstractHeartBeat {
     private float sendingInterval;
     private WorldListener worldListener;
 
+    /** Constructs a world without an automatically opened debug window. */
     public World(int cx, int cy) {
+        this(cx, cy, null);
+    }
+
+    /** Constructs a world whose optional debug window starts with its accepted heartbeat. */
+    public World(int cx, int cy, String debugTitle) {
         super(cx, cy);
+        this.debugTitle = debugTitle;
         this.aabb = InvertedAabbBox2D.newInstance();
         this.walls = new ArrayList<>();
         this.paramLoader = ParamLoader.getInstance();
@@ -124,7 +141,6 @@ public final class World extends AbstractHeartBeat {
         enableRenderNeighbors = false;
         enableViewKeys = false;
         enableShowCellSpaceInfo = false;
-        workerPool = new WorkerPool("world", Example4Constant.NUMBER_OF_THREADS_WORKER_POOL, Example4Constant.NUMBER_OF_TASKS_PER_THREAD_WORKER_POOL);
 
         // set up the spatial subdivision class
         cellSpace = new CellSpacePartition<>((float) cx, (float) cy, paramLoader.NUM_CELLS_X,
@@ -458,9 +474,15 @@ public final class World extends AbstractHeartBeat {
 
     @Override
     protected void onCreate() {
-        setTextAction1("Priority Order", Color.LIGHT_GRAY);
-        setTextAction2("Weighted Blend", Color.LIGHT_GRAY);
-        setTextAction3("Random Sampling", Color.LIGHT_GRAY);
+        // Acquire resources only when the heartbeat has actually started.
+        workerPool = new WorkerPool("world", Example4Constant.NUMBER_OF_THREADS_WORKER_POOL,
+                Example4Constant.NUMBER_OF_TASKS_PER_THREAD_WORKER_POOL);
+        if (debugTitle != null && !GraphicsEnvironment.isHeadless()) {
+            super.debug(debugTitle);
+            setTextAction1("Priority Order", Color.LIGHT_GRAY);
+            setTextAction2("Weighted Blend", Color.LIGHT_GRAY);
+            setTextAction3("Random Sampling", Color.LIGHT_GRAY);
+        }
     }
 
     /**
@@ -494,8 +516,8 @@ public final class World extends AbstractHeartBeat {
 
                     }, "update-vehicles-position");
                 } catch (Exception exception) {
-                    if (isErrorEnabled()) {
-                        error(exception);
+                    if (LOGGER.isErrorEnabled()) {
+                        LOGGER.error(exception);
                     }
                 }
             }
@@ -522,7 +544,10 @@ public final class World extends AbstractHeartBeat {
 
     @Override
     protected void onDispose() {
-        workerPool.stop();
+        if (workerPool != null) {
+            workerPool.stop();
+            workerPool = null;
+        }
     }
 
     @Override
@@ -555,8 +580,8 @@ public final class World extends AbstractHeartBeat {
                 worldListener.responseVehicleNeighbours(name, neighbours, getFps());
             }, name);
         } catch (Exception exception) {
-            if (isErrorEnabled()) {
-                error(exception);
+            if (LOGGER.isErrorEnabled()) {
+                LOGGER.error(exception);
             }
         }
     }

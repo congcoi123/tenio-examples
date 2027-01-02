@@ -63,6 +63,11 @@
         </dependency>
         <dependency>
             <groupId>io.github.congcoi123</groupId>
+            <artifactId>tenio-foundation</artifactId>
+            <version>${io.github.congcoi123.tenio.core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.congcoi123</groupId>
             <artifactId>tenio-runtime</artifactId>
             <version>${io.github.congcoi123.tenio.core.version}</version>
         </dependency>
