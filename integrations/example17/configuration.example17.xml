@@ -10,13 +10,8 @@
     </Properties>
     <Network>
         <Transports>
-            <!-- Named listeners select their concrete provider and local port. -->
-            <Transport name="game" provider="nio-tcp" port="8034">
-                <Property name="max-connections">2048</Property>
-                <Property name="acceptor-buffer-size">1024</Property>
-                <Property name="reader-buffer-size">1024</Property>
-                <Property name="writer-buffer-size">1024</Property>
-            </Transport>
+            <!-- Named listeners select their provider and port; resource limits use bounded defaults. -->
+            <Transport name="game" provider="nio-tcp" port="8034" />
         </Transports>
         <Properties>
             <Property name="packet-compression-threshold-bytes">0</Property>
@@ -25,8 +20,6 @@
     </Network>
     <Configuration>
         <Properties>
-            <!-- Bound simultaneous pre-authentication admission work. -->
-            <Property name="max-concurrent-admissions">256</Property>
             <!-- Shared FIFO capacities per Player and per Room; not per command code. -->
             <Property name="max-pending-player-commands">100</Property>
             <Property name="max-pending-room-commands">64</Property>

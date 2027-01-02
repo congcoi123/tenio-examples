@@ -10,18 +10,11 @@
     </Properties>
     <Network>
         <Transports>
-            <!-- Named listeners select their concrete provider and local port. -->
-            <Transport name="game" provider="nio-tcp" port="8032">
-                <Property name="max-connections">2048</Property>
-                <Property name="acceptor-buffer-size">32768</Property>
-                <Property name="reader-buffer-size">32768</Property>
-                <Property name="writer-buffer-size">32768</Property>
-            </Transport>
+            <!-- Named listeners select their provider and port; resource limits use bounded defaults. -->
+            <Transport name="game" provider="nio-tcp" port="8032" />
             <!-- This Datagram companion belongs to the authenticated game Stream. -->
-            <Transport name="motion" provider="nio-udp" port="20004" depends-on="game">
-                <Property name="reader-workers">1</Property>
-                <Property name="cache-size">1</Property>
-            </Transport>
+            <!-- Default: one reader and one socket per reader; tune their product only after measurement. -->
+            <Transport name="motion" provider="nio-udp" port="20004" depends-on="game" />
         </Transports>
         <Properties>
             <Property name="packet-compression-threshold-bytes">10240</Property>
@@ -30,8 +23,6 @@
     </Network>
     <Configuration>
         <Properties>
-            <!-- Bound simultaneous pre-authentication admission work. -->
-            <Property name="max-concurrent-admissions">256</Property>
             <!-- Shared FIFO capacities per Player and per Room; not per command code. -->
             <Property name="max-pending-player-commands">100</Property>
             <Property name="max-pending-room-commands">64</Property>

@@ -10,13 +10,9 @@
     </Properties>
     <Network>
         <Transports>
-            <!-- Named listeners select their concrete provider and local port. -->
+            <!-- Named listeners select their provider and port; resource limits use bounded defaults. -->
             <Transport name="web" provider="netty-websocket" port="8033">
-                <Property name="producer-workers">1</Property>
-                <Property name="consumer-workers">2</Property>
                 <Property name="ssl">false</Property>
-                <Property name="sender-buffer-size">1024</Property>
-                <Property name="receiver-buffer-size">1024</Property>
             </Transport>
         </Transports>
         <Properties>
@@ -26,8 +22,6 @@
     </Network>
     <Configuration>
         <Properties>
-            <!-- Bound simultaneous pre-authentication admission work. -->
-            <Property name="max-concurrent-admissions">256</Property>
             <!-- Shared FIFO capacities per Player and per Room; not per command code. -->
             <Property name="max-pending-player-commands">100</Property>
             <Property name="max-pending-room-commands">64</Property>

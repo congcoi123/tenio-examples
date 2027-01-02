@@ -20,8 +20,6 @@
     </Services>
     <Configuration>
         <Properties>
-            <!-- Bound simultaneous pre-authentication admission work. -->
-            <Property name="max-concurrent-admissions">256</Property>
             <!-- Shared FIFO capacities per Player and per Room; not per command code. -->
             <Property name="max-pending-player-commands">100</Property>
             <Property name="max-pending-room-commands">64</Property>
